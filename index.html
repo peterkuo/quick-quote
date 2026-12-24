@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f2efe8">
+  <meta name="description" content="Quick Quote — a clean, offline-first quote and invoice pad for phones, tablets, and desktops.">
+  <title>Quick Quote</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">報價請款單</strong>
+        <span class="version-wrap" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openHistory" type="button" class="ghost-btn">
+          <span id="labelHistory">底稿</span><span id="historyBadge" class="badge" hidden>0</span>
+        </button>
+        <button id="openProfile" type="button" class="ghost-btn">
+          <span id="labelProfile">我的資料</span><span id="profileDot" class="dot" hidden></span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="desk">
+      <!-- Desktop / Tablet left column: Preset catalog -->
+      <aside class="catalog-pane" aria-label="常用項目">
+        <div class="pane-head">
+          <h2 id="catalogTitle">常用項目</h2>
+          <div class="pane-head-actions">
+            <button id="deskAddPreset" type="button" class="mini-btn">+ 新增常用</button>
+            <button id="deskAddCustom" type="button" class="mini-btn">+ 臨時項目</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <input id="presetSearch" type="search" placeholder="搜尋項目名稱…" autocomplete="off">
+        </div>
+        <ul id="deskPresetList" class="preset-list"></ul>
+      </aside>
+
+      <!-- Main paper slip column -->
+      <section class="pad-column" aria-label="報價請款單據">
+        <article id="paperCard" class="paper-card is-quote">
+          <div class="paper-spine" aria-hidden="true"></div>
+          <div class="paper-body">
+            <div class="slip-header">
+              <div class="type-switch" role="tablist" aria-label="單據類型">
+                <button id="typeQuote" type="button" role="tab" aria-selected="true" class="seg-btn active">報價單</button>
+                <button id="typeInvoice" type="button" role="tab" aria-selected="false" class="seg-btn">請款單</button>
+              </div>
+              <div class="slip-meta">
+                <span id="slipNumber" class="mono-text"></span>
+                <input id="slipDate" type="date" aria-label="日期" class="date-input">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="customerInput" id="labelCustomer">客戶</label>
+              <input id="customerInput" type="text" placeholder="選填（例：王先生、大安咖啡）" autocomplete="off">
+            </div>
+
+            <div class="items-section">
+              <div id="emptyItems" class="empty-state">
+                <p id="emptyTitle">尚未加入項目</p>
+                <p id="emptySub" class="muted">點選下方常用項目，或新增一筆臨時項目</p>
+              </div>
+              <ul id="slipItems" class="slip-items"></ul>
+            </div>
+
+            <div class="field-row note-row">
+              <label for="noteInput" id="labelNote">備註</label>
+              <input id="noteInput" type="text" placeholder="選填（例：完工驗收後七日內匯款、保固三個月）" autocomplete="off">
+            </div>
+
+            <div id="senderStrip" class="sender-strip">
+              <div id="senderSummary" class="sender-summary"></div>
+              <button id="editSenderInline" type="button" class="link-btn">設定</button>
+            </div>
+          </div>
+
+          <!-- Mobile quick-pick zone inside pad column -->
+          <div class="mobile-quick-zone">
+            <div class="quick-head">
+              <span id="labelQuickPresets" class="quick-label">常用項目（點一下加入）</span>
+              <button id="openPresetDrawer" type="button" class="link-btn">全部／管理</button>
+            </div>
+            <div id="quickChips" class="quick-chips"></div>
+            <div class="quick-footer">
+              <button id="mobileAddCustom" type="button" class="sub-btn">+ 臨時項目</button>
+              <button id="clearSlip" type="button" class="danger-link">清空單據</button>
+            </div>
+          </div>
+
+          <div class="tear-line" aria-hidden="true">
+            <span class="tear-scissors">✂</span>
+          </div>
+
+          <div class="tear-bar">
+            <div class="total-block">
+              <div id="taxBreakdown" class="tax-breakdown" hidden></div>
+              <div class="total-line">
+                <span id="labelTotal" class="total-label">合計</span>
+                <output id="grandTotal" class="grand-total" dir="ltr">NT$ 0</output>
+              </div>
+            </div>
+            <div class="tear-actions">
+              <button id="deskClearSlip" type="button" class="danger-link desk-only">清空</button>
+              <button id="previewTear" type="button" class="primary-btn">預覽撕下</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast notification with optional undo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden>復原</button>
+  </div>
+
+  <!-- Modal: Tear-off Delivery Preview -->
+  <div id="previewModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet preview-sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal-bar">
+        <button id="closePreview" type="button" class="ghost-btn">← 返回修改</button>
+        <h2 id="previewTitle" class="sr-only">單據預覽</h2>
+        <button id="saveAndNew" type="button" class="ghost-btn accent-text">留底並開新單</button>
+      </div>
+      <div class="preview-scroll">
+        <div id="printableSlip" class="printable-slip"></div>
+      </div>
+      <div class="delivery-actions">
+        <button id="shareImageBtn" type="button" class="primary-btn full-btn">傳送 / 存圖卡 (LINE)</button>
+        <button id="printPdfBtn" type="button" class="secondary-btn full-btn">存成 PDF / 列印</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: All Presets & Management (Mobile sheet + Desktop edit) -->
+  <div id="presetModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="modal-bar">
+        <h2 id="presetModalTitle">常用項目</h2>
+        <button id="closePresetModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-content">
+        <div class="preset-toolbar">
+          <input id="modalPresetSearch" type="search" placeholder="搜尋項目…" autocomplete="off">
+          <button id="modalAddPreset" type="button" class="mini-btn">+ 新增</button>
+        </div>
+        <ul id="modalPresetList" class="preset-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Preset or Temporary Item -->
+  <div id="itemFormModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet compact-sheet" role="dialog" aria-modal="true" aria-labelledby="itemFormTitle">
+      <div class="modal-bar">
+        <h2 id="itemFormTitle">新增項目</h2>
+        <button id="closeItemForm" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <form id="itemForm" class="modal-form">
+        <label class="form-field">
+          <span id="labelItemName">項目名稱</span>
+          <input id="itemNameInput" type="text" required placeholder="例：更換牆面雙插座" autocomplete="off">
+        </label>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelItemPrice">單價 (NT$)</span>
+            <input id="itemPriceInput" type="number" inputmode="numeric" min="0" step="1" required placeholder="600">
+          </label>
+          <label class="form-field">
+            <span id="labelItemUnit">單位</span>
+            <input id="itemUnitInput" type="text" placeholder="式 / 組 / 次" autocomplete="off">
+          </label>
+        </div>
+        <label id="itemQtyField" class="form-field" hidden>
+          <span id="labelItemQty">數量</span>
+          <input id="itemQtyInput" type="number" inputmode="numeric" min="1" step="1" value="1">
+        </label>
+        <label id="saveAsPresetWrap" class="check-field" hidden>
+          <input id="saveAsPresetCheck" type="checkbox">
+          <span id="labelSaveAsPreset">同時存成常用項目</span>
+        </label>
+        <div class="form-actions">
+          <button id="deleteItemFormBtn" type="button" class="danger-link" hidden>刪除此項目</button>
+          <div class="form-actions-right">
+            <button id="cancelItemForm" type="button" class="secondary-btn">取消</button>
+            <button id="submitItemForm" type="submit" class="primary-btn">儲存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: My Profile & Bank Info -->
+  <div id="profileModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-bar">
+        <h2 id="profileModalTitle">我的聯絡與匯款資訊</h2>
+        <button id="closeProfileModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <form id="profileForm" class="modal-form">
+        <p id="profilePrivacyNote" class="muted small-note">所有資料僅保存在你的裝置本機，不會上傳至任何伺服器。</p>
+        <label class="form-field">
+          <span id="labelBizName">店名 / 工作室 / 姓名</span>
+          <input id="bizNameInput" type="text" placeholder="例：順手水電工作室" autocomplete="organization">
+        </label>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelPhone">聯絡電話</span>
+            <input id="phoneInput" type="tel" placeholder="0912-345-678" autocomplete="tel">
+          </label>
+          <label class="form-field">
+            <span id="labelLineId">LINE ID（選填）</span>
+            <input id="lineIdInput" type="text" placeholder="@handyfix" autocomplete="off">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelBankCode">銀行代碼</span>
+            <input id="bankCodeInput" type="text" inputmode="numeric" placeholder="例：812" autocomplete="off">
+          </label>
+          <label class="form-field">
+            <span id="labelBankName">銀行名稱</span>
+            <input id="bankNameInput" type="text" placeholder="例：台新銀行" autocomplete="off">
+          </label>
+        </div>
+        <label class="form-field">
+          <span id="labelBankAccount">匯款帳號</span>
+          <input id="bankAccountInput" type="text" inputmode="numeric" placeholder="例：2012-10-0001234-5" autocomplete="off">
+        </label>
+        <label class="form-field">
+          <span id="labelDefaultNote">預設備註（新開單自動帶入）</span>
+          <input id="defaultNoteInput" type="text" placeholder="例：完工驗收後七日內匯款" autocomplete="off">
+        </label>
+        <div class="form-actions">
+          <span></span>
+          <div class="form-actions-right">
+            <button id="cancelProfile" type="button" class="secondary-btn">取消</button>
+            <button id="saveProfile" type="submit" class="primary-btn">儲存資訊</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Saved History Slips + JSON Backup -->
+  <div id="historyModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-bar">
+        <h2 id="historyModalTitle">已留底單據</h2>
+        <button id="closeHistoryModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-content">
+        <div id="emptyHistory" class="empty-state" hidden>
+          <p id="emptyHistoryText">尚未留存任何底稿</p>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+      <div class="backup-bar">
+        <span id="backupHint" class="muted small-note">換手機或清快取前可匯出備份</span>
+        <div class="backup-btns">
+          <button id="exportBackupBtn" type="button" class="mini-btn">匯出備份</button>
+          <button id="importBackupBtn" type="button" class="mini-btn">匯入還原</button>
+          <input id="importBackupFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standard webapp-kit Help Dialog (must remain the primary <dialog>) -->
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 id="helpPrefsTitle">偏好設定</h3>
+      <label class="pref-row">
+        <input id="prefTaxEnabled" type="checkbox">
+        <span id="labelPrefTax">啟用 5% 營業稅計算</span>
+      </label>
+      <div id="prefTaxModeWrap" class="pref-sub" hidden>
+        <label class="radio-pill">
+          <input type="radio" name="taxMode" value="excluded" checked>
+          <span id="labelTaxExcl">外加 5%（未稅）</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="taxMode" value="included">
+          <span id="labelTaxIncl">內含 5%（含稅）</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="help-section" id="helpUsage">
+      <h3 id="helpUsageTitle">使用方式</h3>
+      <p id="helpUsageP1">先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。</p>
+      <p id="helpUsageP2">點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。</p>
+      <p id="helpUsageP3">按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。</p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="quick-quote.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <p id="helpMultiInstall" class="muted small-note">提示：在 iPhone／iPad 上透過 Safari 多次「加入主畫面」，可為不同身分（如個人接案與公司行號）各自獨立保存資料；Android 同瀏覽器設定檔通常共用資料。</p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>
