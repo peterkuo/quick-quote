@@ -29,7 +29,14 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share",
+    "shareText": "Quick Quote — a clean offline quote and invoice pad.",
+    "linkCopied": "Link copied",
+    "errorNotice": "Something went wrong. Your saved data is safe on this device.",
+    "reloadApp": "Reload",
+    "resetApp": "Reset settings",
+    "resetConfirm": "Clear saved settings and reload? Export a backup first if you need your history."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -59,7 +66,14 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享",
+    "shareText": "報價請款單 — 免帳號、離線可用的極簡報價與請款工具。",
+    "linkCopied": "已複製連結",
+    "errorNotice": "發生未預期的錯誤，你的資料仍保存在此裝置本機。",
+    "reloadApp": "重新載入",
+    "resetApp": "重設設定",
+    "resetConfirm": "確定要清除本機設定與資料並重新載入嗎？如需保留底稿請先備份。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -89,7 +103,14 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享",
+    "shareText": "报价请款单 — 免账号、离线可用的极简报价与请款工具。",
+    "linkCopied": "已复制链接",
+    "errorNotice": "发生意外错误，你的数据仍保存在此设备本地。",
+    "reloadApp": "重新加载",
+    "resetApp": "重置设置",
+    "resetConfirm": "确定要清除本地设置与数据并重新加载吗？如需保留底稿请先备份。"
   },
   "ja": {
     "name": "日本語",
@@ -119,7 +140,14 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "共有",
+    "shareText": "かんたん見積書 — オフラインで使えるシンプルな見積・請求メモ。",
+    "linkCopied": "リンクをコピーしました",
+    "errorNotice": "予期しないエラーが発生しました。保存データはこの端末に残っています。",
+    "reloadApp": "再読み込み",
+    "resetApp": "設定をリセット",
+    "resetConfirm": "保存された設定とデータを消去して再読み込みしますか？"
   },
   "ko": {
     "name": "한국어",
@@ -149,7 +177,14 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "공유",
+    "shareText": "간편 견적서 — 오프라인에서 바로 쓰는 심플 견적·청구 메모.",
+    "linkCopied": "링크를 복사했습니다",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 저장된 데이터는 이 기기에 안전합니다.",
+    "reloadApp": "새로고침",
+    "resetApp": "설정 초기화",
+    "resetConfirm": "저장된 설정과 데이터를 지우고 새로고침할까요?"
   },
   "es": {
     "name": "Español",
@@ -179,7 +214,14 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir",
+    "shareText": "Presupuesto Rápido — bloc sin conexión para presupuestos y facturas.",
+    "linkCopied": "Enlace copiado",
+    "errorNotice": "Ocurrió un error inesperado. Tus datos siguen guardados en este dispositivo.",
+    "reloadApp": "Recargar",
+    "resetApp": "Restablecer ajustes",
+    "resetConfirm": "¿Borrar los ajustes y datos guardados y recargar?"
   },
   "pt": {
     "name": "Português",
@@ -209,7 +251,14 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar",
+    "shareText": "Orçamento Rápido — bloco offline simples para orçamentos e cobranças.",
+    "linkCopied": "Link copiado",
+    "errorNotice": "Ocorreu um erro inesperado. Seus dados continuam salvos neste dispositivo.",
+    "reloadApp": "Recarregar",
+    "resetApp": "Redefinir ajustes",
+    "resetConfirm": "Limpar os ajustes e dados salvos e recarregar?"
   },
   "fr": {
     "name": "Français",
@@ -239,7 +288,14 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager",
+    "shareText": "Devis Rapide — bloc hors ligne simple pour devis et factures.",
+    "linkCopied": "Lien copié",
+    "errorNotice": "Une erreur est survenue. Vos données restent enregistrées sur cet appareil.",
+    "reloadApp": "Recharger",
+    "resetApp": "Réinitialiser",
+    "resetConfirm": "Effacer les réglages et données enregistrés puis recharger ?"
   },
   "de": {
     "name": "Deutsch",
@@ -269,7 +325,14 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Teilen",
+    "shareText": "Schnell-Angebot — schlanker Offline-Block für Angebote und Rechnungen.",
+    "linkCopied": "Link kopiert",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Deine Daten bleiben lokal gespeichert.",
+    "reloadApp": "Neu laden",
+    "resetApp": "Zurücksetzen",
+    "resetConfirm": "Gespeicherte Einstellungen und Daten löschen und neu laden?"
   },
   "it": {
     "name": "Italiano",
@@ -299,7 +362,14 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareApp": "Condividi",
+    "shareText": "Preventivo Rapido — blocco offline semplice per preventivi e fatture.",
+    "linkCopied": "Link copiato",
+    "errorNotice": "Si è verificato un errore imprevisto. I tuoi dati restano salvati sul dispositivo.",
+    "reloadApp": "Ricarica",
+    "resetApp": "Reimposta",
+    "resetConfirm": "Cancellare impostazioni e dati salvati e ricaricare?"
   },
   "ru": {
     "name": "Русский",
@@ -329,7 +399,14 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareApp": "Поделиться",
+    "shareText": "Быстрая смета — простой офлайн-блокнот для смет и счетов.",
+    "linkCopied": "Ссылка скопирована",
+    "errorNotice": "Произошла непредвиденная ошибка. Ваши данные сохранены на устройстве.",
+    "reloadApp": "Перезагрузить",
+    "resetApp": "Сбросить настройки",
+    "resetConfirm": "Удалить сохранённые настройки и данные и перезагрузить?"
   },
   "tr": {
     "name": "Türkçe",
@@ -359,7 +436,14 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Paylaş",
+    "shareText": "Hızlı Teklif — çevrimdışı çalışan sade teklif ve fatura defteri.",
+    "linkCopied": "Bağlantı kopyalandı",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Verileriniz bu cihazda güvende.",
+    "reloadApp": "Yenile",
+    "resetApp": "Ayarları sıfırla",
+    "resetConfirm": "Kaydedilen ayar ve veriler silinip sayfa yenilensin mi?"
   },
   "ar": {
     "name": "العربية",
@@ -389,7 +473,14 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareApp": "مشاركة",
+    "shareText": "عرض سعر سريع — دفتر بسيط دون اتصال للعروض والفواتير.",
+    "linkCopied": "تم نسخ الرابط",
+    "errorNotice": "حدث خطأ غير متوقع. بياناتك لا تزال محفوظة على هذا الجهاز.",
+    "reloadApp": "إعادة التحميل",
+    "resetApp": "إعادة ضبط الإعدادات",
+    "resetConfirm": "هل تريد مسح الإعدادات والبيانات المحفوظة وإعادة التحميل؟"
   },
   "hi": {
     "name": "हिन्दी",
@@ -419,7 +510,14 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareApp": "साझा करें",
+    "shareText": "त्वरित कोटेशन — ऑफ़लाइन कोटेशन और चालान पैड।",
+    "linkCopied": "लिंक कॉपी हो गया",
+    "errorNotice": "कुछ गलत हुआ। आपका सहेजा गया डेटा इस डिवाइस पर सुरक्षित है।",
+    "reloadApp": "पुनः लोड करें",
+    "resetApp": "सेटिंग्स रीसेट करें",
+    "resetConfirm": "क्या सहेजी गई सेटिंग्स और डेटा साफ़ करके पुनः लोड करें?"
   },
   "bn": {
     "name": "বাংলা",
@@ -449,7 +547,14 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareApp": "শেয়ার করুন",
+    "shareText": "দ্রুত কোটেশন — অফলাইনে ব্যবহারযোগ্য সহজ কোটেশন ও ইনভয়েস প্যাড।",
+    "linkCopied": "লিঙ্ক কপি হয়েছে",
+    "errorNotice": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার ডেটা এই ডিভাইসে সুরক্ষিত আছে।",
+    "reloadApp": "পুনরায় লোড",
+    "resetApp": "সেটিংস রিসেট",
+    "resetConfirm": "সংরক্ষিত সেটিংস ও ডেটা মুছে পুনরায় লোড করবেন?"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -479,7 +584,14 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareApp": "Bagikan",
+    "shareText": "Penawaran Cepat — buku penawaran dan tagihan luring yang ringkas.",
+    "linkCopied": "Tautan disalin",
+    "errorNotice": "Terjadi kesalahan. Data tersimpan tetap aman di perangkat ini.",
+    "reloadApp": "Muat ulang",
+    "resetApp": "Atur ulang",
+    "resetConfirm": "Hapus pengaturan dan data tersimpan lalu muat ulang?"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -509,7 +621,14 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ",
+    "shareText": "Báo giá nhanh — sổ báo giá và hóa đơn ngoại tuyến gọn nhẹ.",
+    "linkCopied": "Đã sao chép liên kết",
+    "errorNotice": "Đã xảy ra lỗi không mong muốn. Dữ liệu vẫn được lưu trên thiết bị này.",
+    "reloadApp": "Tải lại",
+    "resetApp": "Đặt lại cài đặt",
+    "resetConfirm": "Xóa cài đặt và dữ liệu đã lưu rồi tải lại?"
   },
   "th": {
     "name": "ไทย",
@@ -539,7 +658,14 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์",
+    "shareText": "ใบเสนอราคาด่วน — สมุดใบเสนอราคาและใบแจ้งหนี้ออฟไลน์",
+    "linkCopied": "คัดลอกลิงก์แล้ว",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด ข้อมูลของคุณยังอยู่บนอุปกรณ์นี้",
+    "reloadApp": "โหลดใหม่",
+    "resetApp": "รีเซ็ตการตั้งค่า",
+    "resetConfirm": "ล้างการตั้งค่าและข้อมูลที่บันทึกไว้แล้วโหลดใหม่หรือไม่?"
   }
 };
 

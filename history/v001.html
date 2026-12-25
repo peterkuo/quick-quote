@@ -1,0 +1,3848 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f2efe8">
+  <meta name="description" content="Quick Quote — a clean, offline-first quote and invoice pad for phones, tablets, and desktops.">
+  <title>Quick Quote</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f2efe8;
+  --paper: #fbfaf6;
+  --paper-alt: #f5f2ea;
+  --ink: #272623;
+  --ink-muted: #6e695f;
+  --ink-soft: #979084;
+  --line: #e2dcd0;
+  --line-strong: #cfc7b8;
+  --spine: #8c7a65;
+  --quote: #355446;
+  --quote-soft: #e7efe9;
+  --invoice: #a84232;
+  --invoice-soft: #f7e9e6;
+  --accent: var(--quote);
+  --accent-soft: var(--quote-soft);
+  --danger: #a84232;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --top-gap: 44px;
+  --shadow: 0 2px 10px rgba(39, 38, 35, 0.06), 0 1px 2px rgba(39, 38, 35, 0.05);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.mono-text, .grand-total, .item-subtotal, .preset-price, .history-total {
+  font-variant-numeric: tabular-nums;
+}
+
+/* App Shell */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(12px, env(safe-area-inset-right, 0px))
+           max(16px, env(safe-area-inset-bottom, 0px))
+           max(12px, env(safe-area-inset-left, 0px));
+}
+
+@media (max-height: 660px) {
+  :root { --top-gap: 28px; }
+}
+
+@media (min-width: 840px) {
+  :root { --top-gap: 18px; }
+  .app-shell {
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Topbar */
+.topbar {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brand strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.version-wrap {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: text;
+}
+
+.byline {
+  color: var(--ink-soft);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ghost-btn {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.85rem;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.ghost-btn:hover {
+  background: var(--paper-alt);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--invoice);
+}
+
+#language {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+  min-height: 36px;
+  max-width: 96px;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: var(--paper-alt);
+}
+
+@media (max-width: 460px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .topbar-actions {
+    margin-left: auto;
+  }
+  .ghost-btn {
+    padding: 5px 9px;
+    font-size: 0.82rem;
+  }
+  #language {
+    max-width: 82px;
+    font-size: 0.78rem;
+  }
+}
+
+/* Desk Layout */
+.desk {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.catalog-pane {
+  display: none;
+}
+
+.pad-column {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 840px) {
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(300px, 42%) minmax(420px, 58%);
+    align-items: start;
+    gap: 20px;
+  }
+  .catalog-pane {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 104px);
+  }
+  .pad-column {
+    max-width: none;
+    margin: 0;
+  }
+  .mobile-quick-zone {
+    display: none !important;
+  }
+}
+
+.desk-only {
+  display: none;
+}
+
+@media (min-width: 840px) {
+  .desk-only {
+    display: inline-flex;
+  }
+}
+
+/* Catalog Pane (Tablet / Desktop) */
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.pane-head h2 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.pane-head-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.mini-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--paper-alt);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  min-height: 34px;
+  white-space: nowrap;
+}
+
+.mini-btn:hover {
+  background: var(--line);
+}
+
+.search-box {
+  margin-bottom: 10px;
+}
+
+.search-box input, .preset-toolbar input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-alt);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.9rem;
+}
+
+.preset-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  border-radius: var(--radius-sm);
+  padding: 4px 6px 4px 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.preset-row:hover {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+
+.preset-add-btn {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preset-name {
+  font-weight: 600;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-price {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.preset-edit-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  border-radius: 6px;
+}
+
+.preset-edit-btn:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+/* Physical Paper Slip Card */
+.paper-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-card.is-quote {
+  --accent: var(--quote);
+  --accent-soft: var(--quote-soft);
+}
+
+.paper-card.is-invoice {
+  --accent: var(--invoice);
+  --accent-soft: var(--invoice-soft);
+}
+
+.paper-spine {
+  height: 7px;
+  background: var(--accent);
+  transition: background 0.2s ease;
+}
+
+.paper-body {
+  padding: 16px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.slip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.type-switch {
+  display: inline-flex;
+  background: var(--paper-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  min-height: 34px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn.active {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.slip-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.date-input {
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.82rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.field-row label {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.field-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  font-size: 0.94rem;
+}
+
+.field-row input:focus {
+  outline: none;
+}
+
+.field-row:focus-within {
+  border-bottom-color: var(--accent);
+}
+
+/* Line Items */
+.items-section {
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--ink-muted);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper-alt);
+}
+
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state .muted {
+  margin-top: 4px;
+  font-size: 0.84rem;
+}
+
+.slip-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.slip-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+
+.slip-item:last-child {
+  border-bottom: 0;
+}
+
+.item-main {
+  min-width: 0;
+}
+
+.item-name-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.item-unit-price {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.item-subtotal {
+  font-weight: 700;
+  font-size: 0.98rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.item-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--paper-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.qty-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--paper);
+  font-size: 1.05rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.qty-btn:hover {
+  background: var(--line);
+}
+
+.qty-input {
+  width: 48px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.qty-unit {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  padding-right: 8px;
+}
+
+.remove-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  border-radius: 6px;
+  min-height: 34px;
+}
+
+.remove-btn:hover {
+  background: var(--invoice-soft);
+  color: var(--danger);
+}
+
+/* Sender Summary Strip */
+.sender-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--paper-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.sender-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.84rem;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+/* Mobile Quick-Pick Zone */
+.mobile-quick-zone {
+  padding: 10px 16px 12px;
+  background: var(--paper-alt);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quick-label {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.quick-chips {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 0.85rem;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.chip-btn:active {
+  transform: scale(0.97);
+  background: var(--accent-soft);
+}
+
+.chip-price {
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub-btn {
+  border: 1px dashed var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-size: 0.86rem;
+  min-height: 38px;
+}
+
+.danger-link {
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 0.84rem;
+  padding: 6px 8px;
+  min-height: 36px;
+  border-radius: 6px;
+}
+
+.danger-link:hover {
+  color: var(--danger);
+  background: var(--invoice-soft);
+}
+
+/* Perforated Tear Line & Bottom Bar */
+.tear-line {
+  position: relative;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.tear-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 2px dashed var(--line-strong);
+}
+
+.tear-scissors {
+  position: relative;
+  background: var(--paper);
+  padding: 0 8px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.tear-bar {
+  padding: 12px 16px 16px;
+  background: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.total-block {
+  min-width: 0;
+}
+
+.tax-breakdown {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.total-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.total-label {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.grand-total {
+  font-size: 1.38rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.tear-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.primary-btn {
+  border: 0;
+  background: var(--accent);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: 0.96rem;
+  padding: 11px 20px;
+  min-height: 46px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.08s ease;
+}
+
+.primary-btn:hover {
+  opacity: 0.92;
+}
+
+.primary-btn:active {
+  transform: scale(0.98);
+}
+
+.secondary-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 10px 16px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.secondary-btn:hover {
+  background: var(--paper-alt);
+}
+
+.full-btn {
+  width: 100%;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  z-index: 60;
+  max-width: calc(100vw - 24px);
+}
+
+.toast-undo {
+  border: 0;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+/* Modals / Sheets */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(39, 38, 35, 0.45);
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 20px;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90dvh;
+  background: var(--paper);
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+}
+
+@media (min-width: 640px) {
+  .modal-sheet {
+    border-radius: 14px;
+    max-height: 86dvh;
+  }
+}
+
+.compact-sheet {
+  max-width: 440px;
+}
+
+.modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  flex-shrink: 0;
+}
+
+.modal-bar h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.accent-text {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.modal-content {
+  padding: 14px 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.preset-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-form {
+  padding: 14px 16px max(18px, env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.form-field span {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.form-field input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-alt);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.95rem;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.form-actions-right {
+  display: flex;
+  gap: 8px;
+}
+
+/* Delivery Preview Slip */
+.preview-sheet {
+  max-width: 580px;
+  background: var(--bg);
+}
+
+.preview-scroll {
+  padding: 16px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.printable-slip {
+  background: #ffffff;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(39, 38, 35, 0.08);
+  color: var(--ink);
+}
+
+.slip-doc-spine {
+  height: 8px;
+  background: var(--quote);
+}
+
+.printable-slip.is-invoice .slip-doc-spine {
+  background: var(--invoice);
+}
+
+.slip-doc-inner {
+  padding: 22px 20px;
+}
+
+.slip-doc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.slip-doc-biz {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.slip-doc-contact {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.slip-stamp {
+  border: 2px solid var(--quote);
+  color: var(--quote);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+
+.printable-slip.is-invoice .slip-stamp {
+  border-color: var(--invoice);
+  color: var(--invoice);
+}
+
+.slip-doc-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.85rem;
+  margin-bottom: 12px;
+}
+
+.slip-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+}
+
+.slip-doc-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.slip-doc-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.slip-doc-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slip-doc-totals {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding-top: 6px;
+}
+
+.slip-doc-total-row {
+  display: flex;
+  gap: 16px;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.slip-doc-grand {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+.slip-doc-footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slip-doc-bank {
+  background: var(--paper-alt);
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery-actions {
+  padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 420px) {
+  .delivery-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* History List */
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-card {
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  border-radius: var(--radius-sm);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.type-pill {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.type-pill.quote {
+  background: var(--quote-soft);
+  color: var(--quote);
+}
+
+.type-pill.invoice {
+  background: var(--invoice-soft);
+  color: var(--invoice);
+}
+
+.history-meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-total {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.backup-bar {
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--paper-alt);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.backup-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.muted {
+  color: var(--ink-muted);
+}
+
+.small-note {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+/* Standard Help Dialog */
+dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: 86dvh;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 18px 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.22);
+}
+
+dialog::backdrop {
+  background: rgba(39, 38, 35, 0.45);
+}
+
+dialog form[method="dialog"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+dialog h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+dialog h3 {
+  margin: 16px 0 6px;
+  font-size: 0.94rem;
+}
+
+dialog p {
+  margin: 6px 0;
+  font-size: 0.88rem;
+}
+
+dialog #close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-alt);
+  font-size: 1.15rem;
+}
+
+.help-section {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.pref-sub {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.radio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  background: var(--paper-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 5px 11px;
+}
+
+#update, #offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-alt);
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  margin-top: 6px;
+}
+
+#updateStatus {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+#versions {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper-alt);
+}
+
+#versions summary {
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+#pastVersions {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+dialog footer {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+dialog footer a {
+  color: var(--ink);
+}
+
+/* Clean Print / PDF Mode */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .app-shell, .toast, dialog,
+  #presetModal, #itemFormModal, #profileModal, #historyModal,
+  .modal-bar, .delivery-actions {
+    display: none !important;
+  }
+  #previewModal {
+    position: static !important;
+    background: transparent !important;
+    display: block !important;
+    padding: 0 !important;
+  }
+  .preview-sheet {
+    max-width: none !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
+  .preview-scroll {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .printable-slip {
+    border: 1px solid #cccccc !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <strong id="appTitle">報價請款單</strong>
+        <span class="version-wrap" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openHistory" type="button" class="ghost-btn">
+          <span id="labelHistory">底稿</span><span id="historyBadge" class="badge" hidden>0</span>
+        </button>
+        <button id="openProfile" type="button" class="ghost-btn">
+          <span id="labelProfile">我的資料</span><span id="profileDot" class="dot" hidden></span>
+        </button>
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="desk">
+      <!-- Desktop / Tablet left column: Preset catalog -->
+      <aside class="catalog-pane" aria-label="常用項目">
+        <div class="pane-head">
+          <h2 id="catalogTitle">常用項目</h2>
+          <div class="pane-head-actions">
+            <button id="deskAddPreset" type="button" class="mini-btn">+ 新增常用</button>
+            <button id="deskAddCustom" type="button" class="mini-btn">+ 臨時項目</button>
+          </div>
+        </div>
+        <div class="search-box">
+          <input id="presetSearch" type="search" placeholder="搜尋項目名稱…" autocomplete="off">
+        </div>
+        <ul id="deskPresetList" class="preset-list"></ul>
+      </aside>
+
+      <!-- Main paper slip column -->
+      <section class="pad-column" aria-label="報價請款單據">
+        <article id="paperCard" class="paper-card is-quote">
+          <div class="paper-spine" aria-hidden="true"></div>
+          <div class="paper-body">
+            <div class="slip-header">
+              <div class="type-switch" role="tablist" aria-label="單據類型">
+                <button id="typeQuote" type="button" role="tab" aria-selected="true" class="seg-btn active">報價單</button>
+                <button id="typeInvoice" type="button" role="tab" aria-selected="false" class="seg-btn">請款單</button>
+              </div>
+              <div class="slip-meta">
+                <span id="slipNumber" class="mono-text"></span>
+                <input id="slipDate" type="date" aria-label="日期" class="date-input">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="customerInput" id="labelCustomer">客戶</label>
+              <input id="customerInput" type="text" placeholder="選填（例：王先生、大安咖啡）" autocomplete="off">
+            </div>
+
+            <div class="items-section">
+              <div id="emptyItems" class="empty-state">
+                <p id="emptyTitle">尚未加入項目</p>
+                <p id="emptySub" class="muted">點選下方常用項目，或新增一筆臨時項目</p>
+              </div>
+              <ul id="slipItems" class="slip-items"></ul>
+            </div>
+
+            <div class="field-row note-row">
+              <label for="noteInput" id="labelNote">備註</label>
+              <input id="noteInput" type="text" placeholder="選填（例：完工驗收後七日內匯款、保固三個月）" autocomplete="off">
+            </div>
+
+            <div id="senderStrip" class="sender-strip">
+              <div id="senderSummary" class="sender-summary"></div>
+              <button id="editSenderInline" type="button" class="link-btn">設定</button>
+            </div>
+          </div>
+
+          <!-- Mobile quick-pick zone inside pad column -->
+          <div class="mobile-quick-zone">
+            <div class="quick-head">
+              <span id="labelQuickPresets" class="quick-label">常用項目（點一下加入）</span>
+              <button id="openPresetDrawer" type="button" class="link-btn">全部／管理</button>
+            </div>
+            <div id="quickChips" class="quick-chips"></div>
+            <div class="quick-footer">
+              <button id="mobileAddCustom" type="button" class="sub-btn">+ 臨時項目</button>
+              <button id="clearSlip" type="button" class="danger-link">清空單據</button>
+            </div>
+          </div>
+
+          <div class="tear-line" aria-hidden="true">
+            <span class="tear-scissors">✂</span>
+          </div>
+
+          <div class="tear-bar">
+            <div class="total-block">
+              <div id="taxBreakdown" class="tax-breakdown" hidden></div>
+              <div class="total-line">
+                <span id="labelTotal" class="total-label">合計</span>
+                <output id="grandTotal" class="grand-total" dir="ltr">NT$ 0</output>
+              </div>
+            </div>
+            <div class="tear-actions">
+              <button id="deskClearSlip" type="button" class="danger-link desk-only">清空</button>
+              <button id="previewTear" type="button" class="primary-btn">預覽撕下</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast notification with optional undo -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden>復原</button>
+  </div>
+
+  <!-- Modal: Tear-off Delivery Preview -->
+  <div id="previewModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet preview-sheet" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+      <div class="modal-bar">
+        <button id="closePreview" type="button" class="ghost-btn">← 返回修改</button>
+        <h2 id="previewTitle" class="sr-only">單據預覽</h2>
+        <button id="saveAndNew" type="button" class="ghost-btn accent-text">留底並開新單</button>
+      </div>
+      <div class="preview-scroll">
+        <div id="printableSlip" class="printable-slip"></div>
+      </div>
+      <div class="delivery-actions">
+        <button id="shareImageBtn" type="button" class="primary-btn full-btn">傳送 / 存圖卡 (LINE)</button>
+        <button id="printPdfBtn" type="button" class="secondary-btn full-btn">存成 PDF / 列印</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: All Presets & Management (Mobile sheet + Desktop edit) -->
+  <div id="presetModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="presetModalTitle">
+      <div class="modal-bar">
+        <h2 id="presetModalTitle">常用項目</h2>
+        <button id="closePresetModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-content">
+        <div class="preset-toolbar">
+          <input id="modalPresetSearch" type="search" placeholder="搜尋項目…" autocomplete="off">
+          <button id="modalAddPreset" type="button" class="mini-btn">+ 新增</button>
+        </div>
+        <ul id="modalPresetList" class="preset-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Preset or Temporary Item -->
+  <div id="itemFormModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet compact-sheet" role="dialog" aria-modal="true" aria-labelledby="itemFormTitle">
+      <div class="modal-bar">
+        <h2 id="itemFormTitle">新增項目</h2>
+        <button id="closeItemForm" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <form id="itemForm" class="modal-form">
+        <label class="form-field">
+          <span id="labelItemName">項目名稱</span>
+          <input id="itemNameInput" type="text" required placeholder="例：更換牆面雙插座" autocomplete="off">
+        </label>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelItemPrice">單價 (NT$)</span>
+            <input id="itemPriceInput" type="number" inputmode="numeric" min="0" step="1" required placeholder="600">
+          </label>
+          <label class="form-field">
+            <span id="labelItemUnit">單位</span>
+            <input id="itemUnitInput" type="text" placeholder="式 / 組 / 次" autocomplete="off">
+          </label>
+        </div>
+        <label id="itemQtyField" class="form-field" hidden>
+          <span id="labelItemQty">數量</span>
+          <input id="itemQtyInput" type="number" inputmode="numeric" min="1" step="1" value="1">
+        </label>
+        <label id="saveAsPresetWrap" class="check-field" hidden>
+          <input id="saveAsPresetCheck" type="checkbox">
+          <span id="labelSaveAsPreset">同時存成常用項目</span>
+        </label>
+        <div class="form-actions">
+          <button id="deleteItemFormBtn" type="button" class="danger-link" hidden>刪除此項目</button>
+          <div class="form-actions-right">
+            <button id="cancelItemForm" type="button" class="secondary-btn">取消</button>
+            <button id="submitItemForm" type="submit" class="primary-btn">儲存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: My Profile & Bank Info -->
+  <div id="profileModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-bar">
+        <h2 id="profileModalTitle">我的聯絡與匯款資訊</h2>
+        <button id="closeProfileModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <form id="profileForm" class="modal-form">
+        <p id="profilePrivacyNote" class="muted small-note">所有資料僅保存在你的裝置本機，不會上傳至任何伺服器。</p>
+        <label class="form-field">
+          <span id="labelBizName">店名 / 工作室 / 姓名</span>
+          <input id="bizNameInput" type="text" placeholder="例：順手水電工作室" autocomplete="organization">
+        </label>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelPhone">聯絡電話</span>
+            <input id="phoneInput" type="tel" placeholder="0912-345-678" autocomplete="tel">
+          </label>
+          <label class="form-field">
+            <span id="labelLineId">LINE ID（選填）</span>
+            <input id="lineIdInput" type="text" placeholder="@handyfix" autocomplete="off">
+          </label>
+        </div>
+        <div class="form-grid-2">
+          <label class="form-field">
+            <span id="labelBankCode">銀行代碼</span>
+            <input id="bankCodeInput" type="text" inputmode="numeric" placeholder="例：812" autocomplete="off">
+          </label>
+          <label class="form-field">
+            <span id="labelBankName">銀行名稱</span>
+            <input id="bankNameInput" type="text" placeholder="例：台新銀行" autocomplete="off">
+          </label>
+        </div>
+        <label class="form-field">
+          <span id="labelBankAccount">匯款帳號</span>
+          <input id="bankAccountInput" type="text" inputmode="numeric" placeholder="例：2012-10-0001234-5" autocomplete="off">
+        </label>
+        <label class="form-field">
+          <span id="labelDefaultNote">預設備註（新開單自動帶入）</span>
+          <input id="defaultNoteInput" type="text" placeholder="例：完工驗收後七日內匯款" autocomplete="off">
+        </label>
+        <div class="form-actions">
+          <span></span>
+          <div class="form-actions-right">
+            <button id="cancelProfile" type="button" class="secondary-btn">取消</button>
+            <button id="saveProfile" type="submit" class="primary-btn">儲存資訊</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Saved History Slips + JSON Backup -->
+  <div id="historyModal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-bar">
+        <h2 id="historyModalTitle">已留底單據</h2>
+        <button id="closeHistoryModal" type="button" class="icon-btn" aria-label="關閉">×</button>
+      </div>
+      <div class="modal-content">
+        <div id="emptyHistory" class="empty-state" hidden>
+          <p id="emptyHistoryText">尚未留存任何底稿</p>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+      <div class="backup-bar">
+        <span id="backupHint" class="muted small-note">換手機或清快取前可匯出備份</span>
+        <div class="backup-btns">
+          <button id="exportBackupBtn" type="button" class="mini-btn">匯出備份</button>
+          <button id="importBackupBtn" type="button" class="mini-btn">匯入還原</button>
+          <input id="importBackupFile" type="file" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Standard webapp-kit Help Dialog (must remain the primary <dialog>) -->
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 id="helpPrefsTitle">偏好設定</h3>
+      <label class="pref-row">
+        <input id="prefTaxEnabled" type="checkbox">
+        <span id="labelPrefTax">啟用 5% 營業稅計算</span>
+      </label>
+      <div id="prefTaxModeWrap" class="pref-sub" hidden>
+        <label class="radio-pill">
+          <input type="radio" name="taxMode" value="excluded" checked>
+          <span id="labelTaxExcl">外加 5%（未稅）</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="taxMode" value="included">
+          <span id="labelTaxIncl">內含 5%（含稅）</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="help-section" id="helpUsage">
+      <h3 id="helpUsageTitle">使用方式</h3>
+      <p id="helpUsageP1">先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。</p>
+      <p id="helpUsageP2">點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。</p>
+      <p id="helpUsageP3">按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。</p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langStorageKey = 'quick-quote.language';
+const stateStorageKey = 'quick-quote.state';
+const language = el('language');
+const helpDialog = document.querySelector('dialog');
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:quick-quote:v001:' + langStorageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+// Centralized UI copy (Stage A: zh-TW primary + clean en fallback, ready for Stage B 18-lang expansion)
+const UI_COPY = {
+  'zh-TW': {
+    appTitle: '報價請款單',
+    quote: '報價單',
+    invoice: '請款單',
+    quoteStamp: '報 價 單',
+    invoiceStamp: '請 款 單',
+    history: '底稿',
+    profile: '我的資料',
+    catalogTitle: '常用項目',
+    addPreset: '+ 新增常用',
+    addCustom: '+ 臨時項目',
+    searchPreset: '搜尋項目名稱…',
+    customer: '客戶',
+    customerPh: '選填（例：王先生、大安咖啡）',
+    note: '備註',
+    notePh: '選填（例：完工驗收後七日內匯款、保固三個月）',
+    emptyTitle: '尚未加入項目',
+    emptySub: '點選下方常用項目，或新增一筆臨時項目',
+    quickPresets: '常用項目（點一下加入）',
+    allManage: '全部／管理',
+    clearSlip: '清空單據',
+    clearShort: '清空',
+    total: '合計',
+    subtotal: '小計',
+    taxExcl: '營業稅 5%',
+    taxIncl: '含 5% 營業稅',
+    previewTear: '預覽撕下',
+    edit: '編輯',
+    setup: '設定',
+    senderEmpty: '尚未填寫聯絡與匯款資訊（選填）',
+    backEdit: '← 返回修改',
+    saveAndNew: '留底並開新單',
+    shareImage: '傳送 / 存圖卡 (LINE)',
+    printPdf: '存成 PDF / 列印',
+    itemCol: '項目',
+    qtyCol: '數量',
+    unitPriceCol: '單價',
+    amountCol: '金額',
+    slipNoLabel: '單號',
+    dateLabel: '日期',
+    bankLabel: '匯款資訊',
+    undo: '復原',
+    addedToast: name => `已加入「${name}」`,
+    removedToast: name => `已移除「${name}」`,
+    clearedToast: '已清空目前單據',
+    savedHistoryToast: '已留存底稿，開啟新單據',
+    needItemsToast: '請先加入至少一個項目',
+    imageDownloadedToast: '已儲存圖卡 PNG',
+    profileSavedToast: '已儲存我的資料',
+    convertedToast: '已轉為請款單，請核對後撕下交付',
+    duplicatedToast: '已複製項目到新單據',
+    backupExportedToast: '已匯出備份檔',
+    backupImportedToast: '已還原備份資料',
+    backupInvalidToast: '備份檔格式不正確',
+    addPresetTitle: '新增常用項目',
+    editPresetTitle: '編輯常用項目',
+    addCustomTitle: '新增臨時項目',
+    editSlipItemTitle: '編輯單據項目',
+    presetSavedToast: '已儲存常用項目',
+    presetDeletedToast: '已刪除常用項目',
+    emptyHistory: '尚未留存任何底稿',
+    viewBtn: '預覽',
+    toInvoiceBtn: '轉請款單',
+    dupBtn: '複製重開',
+    delBtn: '刪除',
+    confirmDeleteHistory: '確定要刪除這筆底稿嗎？',
+    confirmDeletePreset: '確定要刪除這個常用項目嗎？',
+    defaultUnit: '式',
+    defaultBiz: '報價／請款單'
+  },
+  en: {
+    appTitle: 'Quick Quote',
+    quote: 'Quote',
+    invoice: 'Invoice',
+    quoteStamp: 'QUOTE',
+    invoiceStamp: 'INVOICE',
+    history: 'History',
+    profile: 'My Info',
+    catalogTitle: 'Saved Items',
+    addPreset: '+ New Item',
+    addCustom: '+ One-Off',
+    searchPreset: 'Search items…',
+    customer: 'Client',
+    customerPh: 'Optional (e.g. Alex Chen)',
+    note: 'Note',
+    notePh: 'Optional (e.g. Due within 7 days)',
+    emptyTitle: 'No items yet',
+    emptySub: 'Tap a saved item below or add a one-off item',
+    quickPresets: 'Saved items (tap to add)',
+    allManage: 'All / Manage',
+    clearSlip: 'Clear slip',
+    clearShort: 'Clear',
+    total: 'Total',
+    subtotal: 'Subtotal',
+    taxExcl: 'Tax 5%',
+    taxIncl: 'Incl. 5% tax',
+    previewTear: 'Preview & Tear',
+    edit: 'Edit',
+    setup: 'Set up',
+    senderEmpty: 'Add your contact & payment info (optional)',
+    backEdit: '← Edit',
+    saveAndNew: 'Save & New',
+    shareImage: 'Share / Save Image',
+    printPdf: 'Save PDF / Print',
+    itemCol: 'Item',
+    qtyCol: 'Qty',
+    unitPriceCol: 'Rate',
+    amountCol: 'Amount',
+    slipNoLabel: 'No.',
+    dateLabel: 'Date',
+    bankLabel: 'Payment Info',
+    undo: 'Undo',
+    addedToast: name => `Added "${name}"`,
+    removedToast: name => `Removed "${name}"`,
+    clearedToast: 'Cleared current slip',
+    savedHistoryToast: 'Saved to history · New slip ready',
+    needItemsToast: 'Add at least one item first',
+    imageDownloadedToast: 'Saved PNG card',
+    profileSavedToast: 'Saved your info',
+    convertedToast: 'Converted to Invoice',
+    duplicatedToast: 'Copied items to a new slip',
+    backupExportedToast: 'Backup exported',
+    backupImportedToast: 'Backup restored',
+    backupInvalidToast: 'Invalid backup file',
+    addPresetTitle: 'New Saved Item',
+    editPresetTitle: 'Edit Saved Item',
+    addCustomTitle: 'Add One-Off Item',
+    editSlipItemTitle: 'Edit Slip Item',
+    presetSavedToast: 'Saved item updated',
+    presetDeletedToast: 'Saved item deleted',
+    emptyHistory: 'No saved slips yet',
+    viewBtn: 'View',
+    toInvoiceBtn: 'To Invoice',
+    dupBtn: 'Duplicate',
+    delBtn: 'Delete',
+    confirmDeleteHistory: 'Delete this saved slip?',
+    confirmDeletePreset: 'Delete this saved item?',
+    defaultUnit: 'ea',
+    defaultBiz: 'Quote / Invoice'
+  }
+};
+
+const LOCAL_TITLES = {
+  en: 'Quick Quote', 'zh-TW': '報價請款單', 'zh-CN': '报价请款单',
+  ja: 'かんたん見積書', ko: '간편 견적서', es: 'Presupuesto Rápido',
+  pt: 'Orçamento Rápido', fr: 'Devis Rapide', de: 'Schnell-Angebot',
+  it: 'Preventivo Rapido', ru: 'Быстрая смета', tr: 'Hızlı Teklif',
+  ar: 'عرض سعر سريع', hi: 'त्वरित कोटेशन', bn: 'দ্রুত কোটেশন',
+  id: 'Penawaran Cepat', vi: 'Báo giá nhanh', th: 'ใบเสนอราคาด่วน'
+};
+
+function currentLangCode() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function ui() {
+  const code = currentLangCode();
+  return code === 'zh-TW' || code === 'zh-CN' ? UI_COPY['zh-TW'] : UI_COPY.en;
+}
+
+// Helpers
+const uid = () => Math.random().toString(36).slice(2, 10);
+const fmtMoney = n => 'NT$ ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+
+function todayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function compactDate(dateStr) {
+  return (dateStr || todayStr()).replaceAll('-', '');
+}
+
+function makeSlipNumber(type, dateStr, seqMap) {
+  const prefix = type === 'invoice' ? 'I' : 'Q';
+  const key = `${compactDate(dateStr)}-${prefix}`;
+  const num = (seqMap[key] || 0) + 1;
+  return `${prefix}-${compactDate(dateStr)}-${String(num).padStart(2, '0')}`;
+}
+
+function defaultPresets() {
+  return [
+    { id: uid(), name: '基本出勤檢修', unit: '次', price: 800, useCount: 4 },
+    { id: uid(), name: '更換牆面雙插座', unit: '組', price: 600, useCount: 3 },
+    { id: uid(), name: '更換水龍頭軟管', unit: '條', price: 450, useCount: 2 },
+    { id: uid(), name: '場勘與報價諮詢', unit: '趟', price: 500, useCount: 1 }
+  ];
+}
+
+function createInitialState() {
+  const date = todayStr();
+  const seq = {};
+  return {
+    profile: {
+      businessName: '',
+      phone: '',
+      lineId: '',
+      bankCode: '',
+      bankName: '',
+      bankAccount: '',
+      defaultNote: ''
+    },
+    prefs: {
+      taxEnabled: false,
+      taxMode: 'excluded'
+    },
+    presets: defaultPresets(),
+    draft: {
+      type: 'quote',
+      number: makeSlipNumber('quote', date, seq),
+      date,
+      customer: '',
+      note: '',
+      items: []
+    },
+    history: [],
+    seq
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:quick-quote:v001:' + stateStorageKey);
+    if (!raw) return createInitialState();
+    const parsed = JSON.parse(raw);
+    const base = createInitialState();
+    const merged = {
+      profile: { ...base.profile, ...(parsed.profile || {}) },
+      prefs: { ...base.prefs, ...(parsed.prefs || {}) },
+      presets: Array.isArray(parsed.presets) ? parsed.presets : base.presets,
+      draft: { ...base.draft, ...(parsed.draft || {}), items: Array.isArray(parsed.draft?.items) ? parsed.draft.items : [] },
+      history: Array.isArray(parsed.history) ? parsed.history : [],
+      seq: parsed.seq && typeof parsed.seq === 'object' ? parsed.seq : {}
+    };
+    if (!merged.draft.date) merged.draft.date = todayStr();
+    if (!merged.draft.number) merged.draft.number = makeSlipNumber(merged.draft.type, merged.draft.date, merged.seq);
+    return merged;
+  } catch {
+    return createInitialState();
+  }
+}
+
+let state = loadState();
+let activePreviewSlip = null; // null = current draft, or a history record object
+let itemFormContext = null;   // { mode: 'add-preset' | 'edit-preset' | 'add-custom' | 'edit-slip-item', id? }
+let toastTimer = null;
+let undoHandler = null;
+
+function saveState() {
+  globalThis.__quickQuoteBusy = state.draft.items.length > 0;
+  try {
+    localStorage.setItem('archive:quick-quote:v001:' + stateStorageKey, JSON.stringify(state));
+  } catch {}
+}
+
+function calcTotals(items, taxEnabled, taxMode) {
+  const raw = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+  if (!taxEnabled) {
+    return { subtotal: raw, tax: 0, total: raw };
+  }
+  if (taxMode === 'included') {
+    const subtotal = Math.round(raw / 1.05);
+    const tax = raw - subtotal;
+    return { subtotal, tax, total: raw };
+  }
+  const tax = Math.round(raw * 0.05);
+  return { subtotal: raw, tax, total: raw + tax };
+}
+
+function showToast(text, onUndo = null) {
+  const toast = el('toast');
+  el('toastText').textContent = text;
+  const btn = el('toastUndo');
+  undoHandler = onUndo;
+  if (onUndo) {
+    btn.textContent = ui().undo;
+    btn.hidden = false;
+  } else {
+    btn.hidden = true;
+  }
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    undoHandler = null;
+  }, onUndo ? 5000 : 2400);
+}
+
+el('toastUndo').onclick = () => {
+  if (undoHandler) undoHandler();
+  el('toast').hidden = true;
+  clearTimeout(toastTimer);
+  undoHandler = null;
+};
+
+// Rendering
+function renderAll() {
+  saveState();
+  renderHeaderBadges();
+  renderPaperSlip();
+  renderQuickChips();
+  renderPresetList(el('deskPresetList'), el('presetSearch').value);
+  if (!el('presetModal').hidden) {
+    renderPresetList(el('modalPresetList'), el('modalPresetSearch').value);
+  }
+  renderPrefs();
+}
+
+function renderHeaderBadges() {
+  const badge = el('historyBadge');
+  badge.textContent = String(state.history.length);
+  badge.hidden = state.history.length === 0;
+
+  const p = state.profile;
+  const hasProfile = Boolean(p.businessName || p.phone || p.bankAccount);
+  el('profileDot').hidden = hasProfile;
+}
+
+function renderPaperSlip() {
+  const d = state.draft;
+  const t = ui();
+  const card = el('paperCard');
+  card.classList.toggle('is-quote', d.type === 'quote');
+  card.classList.toggle('is-invoice', d.type === 'invoice');
+
+  el('typeQuote').classList.toggle('active', d.type === 'quote');
+  el('typeQuote').setAttribute('aria-selected', String(d.type === 'quote'));
+  el('typeInvoice').classList.toggle('active', d.type === 'invoice');
+  el('typeInvoice').setAttribute('aria-selected', String(d.type === 'invoice'));
+
+  el('slipNumber').textContent = d.number;
+  if (el('slipDate').value !== d.date) el('slipDate').value = d.date;
+  if (el('customerInput').value !== d.customer) el('customerInput').value = d.customer;
+  if (el('noteInput').value !== d.note) el('noteInput').value = d.note;
+
+  // Items
+  const list = el('slipItems');
+  const empty = el('emptyItems');
+  empty.hidden = d.items.length > 0;
+  list.innerHTML = '';
+
+  for (const item of d.items) {
+    const li = document.createElement('li');
+    li.className = 'slip-item';
+
+    const main = document.createElement('div');
+    main.className = 'item-main';
+    const nameBtn = document.createElement('button');
+    nameBtn.type = 'button';
+    nameBtn.className = 'item-name-btn';
+    nameBtn.textContent = item.name;
+    nameBtn.onclick = () => openItemForm({ mode: 'edit-slip-item', id: item.id });
+
+    const unitMeta = document.createElement('div');
+    unitMeta.className = 'item-unit-price';
+    unitMeta.textContent = `${fmtMoney(item.price)} / ${item.unit || t.defaultUnit}`;
+    main.append(nameBtn, unitMeta);
+
+    const sub = document.createElement('div');
+    sub.className = 'item-subtotal';
+    sub.textContent = fmtMoney(item.price * item.qty);
+
+    const controls = document.createElement('div');
+    controls.className = 'item-controls';
+
+    const stepper = document.createElement('div');
+    stepper.className = 'qty-stepper';
+
+    const minus = document.createElement('button');
+    minus.type = 'button';
+    minus.className = 'qty-btn';
+    minus.setAttribute('aria-label', '−1');
+    minus.textContent = '−';
+    minus.onclick = () => updateItemQty(item.id, item.qty - 1);
+
+    const qtyInput = document.createElement('input');
+    qtyInput.type = 'number';
+    qtyInput.inputMode = 'numeric';
+    qtyInput.min = '1';
+    qtyInput.className = 'qty-input';
+    qtyInput.value = String(item.qty);
+    qtyInput.setAttribute('aria-label', t.qtyCol);
+    qtyInput.onchange = () => {
+      const val = Math.max(1, Math.round(Number(qtyInput.value) || 1));
+      updateItemQty(item.id, val);
+    };
+
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'qty-btn';
+    plus.setAttribute('aria-label', '+1');
+    plus.textContent = '+';
+    plus.onclick = () => updateItemQty(item.id, item.qty + 1);
+
+    const unitSpan = document.createElement('span');
+    unitSpan.className = 'qty-unit';
+    unitSpan.textContent = item.unit || t.defaultUnit;
+
+    stepper.append(minus, qtyInput, plus, unitSpan);
+
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'remove-btn';
+    rm.textContent = '✕';
+    rm.setAttribute('aria-label', t.delBtn);
+    rm.onclick = () => removeItem(item.id);
+
+    controls.append(stepper, rm);
+    li.append(main, sub, controls);
+    list.append(li);
+  }
+
+  // Sender summary
+  const p = state.profile;
+  const parts = [];
+  if (p.businessName) parts.push(p.businessName);
+  if (p.phone) parts.push(p.phone);
+  if (p.bankAccount) {
+    const bankHead = [p.bankCode, p.bankName].filter(Boolean).join(' ');
+    parts.push(`${bankHead ? bankHead + ' ' : ''}${p.bankAccount}`);
+  }
+  el('senderSummary').textContent = parts.length ? parts.join(' · ') : t.senderEmpty;
+  el('editSenderInline').textContent = parts.length ? t.edit : t.setup;
+
+  // Totals
+  const totals = calcTotals(d.items, state.prefs.taxEnabled, state.prefs.taxMode);
+  const taxBox = el('taxBreakdown');
+  if (state.prefs.taxEnabled) {
+    taxBox.hidden = false;
+    taxBox.textContent = state.prefs.taxMode === 'included'
+      ? `${t.subtotal} ${fmtNum(totals.subtotal)} · ${t.taxIncl} ${fmtNum(totals.tax)}`
+      : `${t.subtotal} ${fmtNum(totals.subtotal)} + ${t.taxExcl} ${fmtNum(totals.tax)}`;
+  } else {
+    taxBox.hidden = true;
+  }
+  el('grandTotal').textContent = fmtMoney(totals.total);
+}
+
+function renderQuickChips() {
+  const box = el('quickChips');
+  box.innerHTML = '';
+  const sorted = [...state.presets].sort((a, b) => (b.useCount || 0) - (a.useCount || 0)).slice(0, 6);
+  for (const preset of sorted) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip-btn';
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = '+ ' + preset.name;
+    const priceSpan = document.createElement('span');
+    priceSpan.className = 'chip-price';
+    priceSpan.textContent = '$' + fmtNum(preset.price);
+    btn.append(nameSpan, priceSpan);
+    btn.onclick = () => addPresetToSlip(preset);
+    box.append(btn);
+  }
+}
+
+function renderPresetList(targetUl, query) {
+  const q = (query || '').trim().toLowerCase();
+  const t = ui();
+  targetUl.innerHTML = '';
+  const filtered = [...state.presets]
+    .sort((a, b) => (b.useCount || 0) - (a.useCount || 0))
+    .filter(p => !q || p.name.toLowerCase().includes(q));
+
+  for (const preset of filtered) {
+    const li = document.createElement('li');
+    li.className = 'preset-row';
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'preset-add-btn';
+    const name = document.createElement('span');
+    name.className = 'preset-name';
+    name.textContent = preset.name;
+    const price = document.createElement('span');
+    price.className = 'preset-price';
+    price.textContent = `${fmtMoney(preset.price)} / ${preset.unit || t.defaultUnit}`;
+    addBtn.append(name, price);
+    addBtn.onclick = () => {
+      addPresetToSlip(preset);
+      if (!el('presetModal').hidden) closeModal('presetModal');
+    };
+
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'preset-edit-btn';
+    editBtn.textContent = t.edit;
+    editBtn.onclick = () => openItemForm({ mode: 'edit-preset', id: preset.id });
+
+    li.append(addBtn, editBtn);
+    targetUl.append(li);
+  }
+}
+
+function renderPrefs() {
+  el('prefTaxEnabled').checked = Boolean(state.prefs.taxEnabled);
+  el('prefTaxModeWrap').hidden = !state.prefs.taxEnabled;
+  for (const radio of document.querySelectorAll('input[name="taxMode"]')) {
+    radio.checked = radio.value === state.prefs.taxMode;
+  }
+}
+
+// Draft Operations
+function addPresetToSlip(preset) {
+  preset.useCount = (preset.useCount || 0) + 1;
+  const existing = state.draft.items.find(it => it.presetId === preset.id && it.price === preset.price && it.name === preset.name);
+  if (existing) {
+    existing.qty += 1;
+  } else {
+    state.draft.items.push({
+      id: uid(),
+      presetId: preset.id,
+      name: preset.name,
+      unit: preset.unit || ui().defaultUnit,
+      price: Number(preset.price) || 0,
+      qty: 1
+    });
+  }
+  renderAll();
+  showToast(ui().addedToast(preset.name));
+}
+
+function updateItemQty(id, nextQty) {
+  if (nextQty <= 0) {
+    removeItem(id);
+    return;
+  }
+  const item = state.draft.items.find(it => it.id === id);
+  if (!item) return;
+  item.qty = nextQty;
+  renderAll();
+}
+
+function removeItem(id) {
+  const idx = state.draft.items.findIndex(it => it.id === id);
+  if (idx === -1) return;
+  const removed = state.draft.items[idx];
+  state.draft.items.splice(idx, 1);
+  renderAll();
+  showToast(ui().removedToast(removed.name), () => {
+    state.draft.items.splice(idx, 0, removed);
+    renderAll();
+  });
+}
+
+function clearDraftSlip() {
+  if (!state.draft.items.length && !state.draft.customer && !state.draft.note) return;
+  const snapshot = JSON.parse(JSON.stringify(state.draft));
+  state.draft.items = [];
+  state.draft.customer = '';
+  state.draft.note = state.profile.defaultNote || '';
+  renderAll();
+  showToast(ui().clearedToast, () => {
+    state.draft = snapshot;
+    renderAll();
+  });
+}
+
+function switchSlipType(nextType) {
+  if (state.draft.type === nextType) return;
+  state.draft.type = nextType;
+  state.draft.number = makeSlipNumber(nextType, state.draft.date, state.seq);
+  renderAll();
+}
+
+// Modal helpers
+function openModal(id) {
+  el(id).hidden = false;
+}
+
+function closeModal(id) {
+  el(id).hidden = true;
+}
+
+// Item Form (Add/Edit Preset, Add One-Off, Edit Slip Item)
+function openItemForm(ctx) {
+  itemFormContext = ctx;
+  const t = ui();
+  const title = el('itemFormTitle');
+  const nameIn = el('itemNameInput');
+  const priceIn = el('itemPriceInput');
+  const unitIn = el('itemUnitInput');
+  const qtyField = el('itemQtyField');
+  const qtyIn = el('itemQtyInput');
+  const savePresetWrap = el('saveAsPresetWrap');
+  const savePresetCheck = el('saveAsPresetCheck');
+  const delBtn = el('deleteItemFormBtn');
+
+  qtyField.hidden = true;
+  savePresetWrap.hidden = true;
+  savePresetCheck.checked = false;
+  delBtn.hidden = true;
+
+  if (ctx.mode === 'add-preset') {
+    title.textContent = t.addPresetTitle;
+    nameIn.value = '';
+    priceIn.value = '';
+    unitIn.value = t.defaultUnit;
+  } else if (ctx.mode === 'edit-preset') {
+    const p = state.presets.find(x => x.id === ctx.id);
+    if (!p) return;
+    title.textContent = t.editPresetTitle;
+    nameIn.value = p.name;
+    priceIn.value = String(p.price);
+    unitIn.value = p.unit || t.defaultUnit;
+    delBtn.hidden = false;
+  } else if (ctx.mode === 'add-custom') {
+    title.textContent = t.addCustomTitle;
+    nameIn.value = '';
+    priceIn.value = '';
+    unitIn.value = t.defaultUnit;
+    qtyField.hidden = false;
+    qtyIn.value = '1';
+    savePresetWrap.hidden = false;
+  } else if (ctx.mode === 'edit-slip-item') {
+    const it = state.draft.items.find(x => x.id === ctx.id);
+    if (!it) return;
+    title.textContent = t.editSlipItemTitle;
+    nameIn.value = it.name;
+    priceIn.value = String(it.price);
+    unitIn.value = it.unit || t.defaultUnit;
+    qtyField.hidden = false;
+    qtyIn.value = String(it.qty);
+    delBtn.hidden = false;
+  }
+
+  openModal('itemFormModal');
+  setTimeout(() => nameIn.focus(), 40);
+}
+
+el('itemForm').onsubmit = e => {
+  e.preventDefault();
+  if (!itemFormContext) return;
+  const name = el('itemNameInput').value.trim();
+  const price = Math.max(0, Math.round(Number(el('itemPriceInput').value) || 0));
+  const unit = el('itemUnitInput').value.trim() || ui().defaultUnit;
+  const qty = Math.max(1, Math.round(Number(el('itemQtyInput').value) || 1));
+  if (!name) return;
+
+  if (itemFormContext.mode === 'add-preset') {
+    state.presets.unshift({ id: uid(), name, unit, price, useCount: 1 });
+    showToast(ui().presetSavedToast);
+  } else if (itemFormContext.mode === 'edit-preset') {
+    const p = state.presets.find(x => x.id === itemFormContext.id);
+    if (p) { p.name = name; p.price = price; p.unit = unit; }
+    showToast(ui().presetSavedToast);
+  } else if (itemFormContext.mode === 'add-custom') {
+    let presetId;
+    if (el('saveAsPresetCheck').checked) {
+      presetId = uid();
+      state.presets.unshift({ id: presetId, name, unit, price, useCount: 1 });
+    }
+    state.draft.items.push({ id: uid(), presetId, name, unit, price, qty });
+    showToast(ui().addedToast(name));
+  } else if (itemFormContext.mode === 'edit-slip-item') {
+    const it = state.draft.items.find(x => x.id === itemFormContext.id);
+    if (it) { it.name = name; it.price = price; it.unit = unit; it.qty = qty; }
+  }
+
+  closeModal('itemFormModal');
+  renderAll();
+};
+
+el('deleteItemFormBtn').onclick = () => {
+  if (!itemFormContext) return;
+  if (itemFormContext.mode === 'edit-preset') {
+    if (!confirm(ui().confirmDeletePreset)) return;
+    state.presets = state.presets.filter(x => x.id !== itemFormContext.id);
+    closeModal('itemFormModal');
+    renderAll();
+    showToast(ui().presetDeletedToast);
+  } else if (itemFormContext.mode === 'edit-slip-item') {
+    const id = itemFormContext.id;
+    closeModal('itemFormModal');
+    removeItem(id);
+  }
+};
+
+// Profile Modal
+function openProfileModal() {
+  const p = state.profile;
+  el('bizNameInput').value = p.businessName || '';
+  el('phoneInput').value = p.phone || '';
+  el('lineIdInput').value = p.lineId || '';
+  el('bankCodeInput').value = p.bankCode || '';
+  el('bankNameInput').value = p.bankName || '';
+  el('bankAccountInput').value = p.bankAccount || '';
+  el('defaultNoteInput').value = p.defaultNote || '';
+  openModal('profileModal');
+}
+
+el('profileForm').onsubmit = e => {
+  e.preventDefault();
+  const prevDefault = state.profile.defaultNote || '';
+  state.profile = {
+    businessName: el('bizNameInput').value.trim(),
+    phone: el('phoneInput').value.trim(),
+    lineId: el('lineIdInput').value.trim(),
+    bankCode: el('bankCodeInput').value.trim(),
+    bankName: el('bankNameInput').value.trim(),
+    bankAccount: el('bankAccountInput').value.trim(),
+    defaultNote: el('defaultNoteInput').value.trim()
+  };
+  if (!state.draft.note || state.draft.note === prevDefault) {
+    state.draft.note = state.profile.defaultNote;
+  }
+  closeModal('profileModal');
+  renderAll();
+  showToast(ui().profileSavedToast);
+};
+
+// Delivery Preview & Slip Rendering
+function buildSlipSnapshot(fromHistory = null) {
+  if (fromHistory) return fromHistory;
+  const totals = calcTotals(state.draft.items, state.prefs.taxEnabled, state.prefs.taxMode);
+  return {
+    id: uid(),
+    type: state.draft.type,
+    number: state.draft.number,
+    date: state.draft.date,
+    customer: state.draft.customer.trim(),
+    note: state.draft.note.trim(),
+    items: state.draft.items.map(x => ({ ...x })),
+    taxEnabled: state.prefs.taxEnabled,
+    taxMode: state.prefs.taxMode,
+    ...totals,
+    profile: { ...state.profile },
+    createdAt: new Date().toISOString()
+  };
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function renderPrintableSlip(slip) {
+  const t = ui();
+  const box = el('printableSlip');
+  box.className = 'printable-slip ' + (slip.type === 'invoice' ? 'is-invoice' : 'is-quote');
+
+  const p = slip.profile || state.profile;
+  const biz = p.businessName || t.defaultBiz;
+  const contactParts = [];
+  if (p.phone) contactParts.push(p.phone);
+  if (p.lineId) contactParts.push('LINE: ' + p.lineId);
+
+  const bankParts = [p.bankCode, p.bankName, p.bankAccount].filter(Boolean);
+  const rowsHtml = slip.items.map(it => `
+    <tr>
+      <td>${escapeHtml(it.name)}</td>
+      <td class="num">${fmtNum(it.qty)} ${escapeHtml(it.unit || t.defaultUnit)}</td>
+      <td class="num">${fmtNum(it.price)}</td>
+      <td class="num">${fmtNum(it.price * it.qty)}</td>
+    </tr>
+  `).join('');
+
+  const taxRows = slip.taxEnabled ? `
+    <div class="slip-doc-total-row"><span>${t.subtotal}</span><span>NT$ ${fmtNum(slip.subtotal)}</span></div>
+    <div class="slip-doc-total-row"><span>${slip.taxMode === 'included' ? t.taxIncl : t.taxExcl}</span><span>NT$ ${fmtNum(slip.tax)}</span></div>
+  ` : '';
+
+  const footerItems = [];
+  if (slip.note) footerItems.push(`<div><strong>${t.note}：</strong>${escapeHtml(slip.note)}</div>`);
+  if (bankParts.length) footerItems.push(`<div class="slip-doc-bank"><strong>${t.bankLabel}：</strong>${escapeHtml(bankParts.join(' '))}</div>`);
+
+  box.innerHTML = `
+    <div class="slip-doc-spine"></div>
+    <div class="slip-doc-inner">
+      <div class="slip-doc-top">
+        <div>
+          <h3 class="slip-doc-biz">${escapeHtml(biz)}</h3>
+          ${contactParts.length ? `<p class="slip-doc-contact">${escapeHtml(contactParts.join(' · '))}</p>` : ''}
+        </div>
+        <div class="slip-stamp">${slip.type === 'invoice' ? t.invoiceStamp : t.quoteStamp}</div>
+      </div>
+      <div class="slip-doc-meta">
+        <span>${t.slipNoLabel}：<strong class="mono-text">${escapeHtml(slip.number)}</strong></span>
+        <span>${t.dateLabel}：<strong class="mono-text">${escapeHtml(slip.date.replaceAll('-', '/'))}</strong></span>
+        ${slip.customer ? `<span>${t.customer}：<strong>${escapeHtml(slip.customer)}</strong></span>` : ''}
+      </div>
+      <table class="slip-doc-table">
+        <thead>
+          <tr>
+            <th>${t.itemCol}</th>
+            <th class="num">${t.qtyCol}</th>
+            <th class="num">${t.unitPriceCol}</th>
+            <th class="num">${t.amountCol}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="slip-doc-totals">
+        ${taxRows}
+        <div class="slip-doc-total-row slip-doc-grand">
+          <span>${t.total}</span>
+          <span>NT$ ${fmtNum(slip.total)}</span>
+        </div>
+      </div>
+      ${footerItems.length ? `<div class="slip-doc-footer">${footerItems.join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function openPreview(historySlip = null) {
+  if (!historySlip && !state.draft.items.length) {
+    showToast(ui().needItemsToast);
+    return;
+  }
+  activePreviewSlip = buildSlipSnapshot(historySlip);
+  el('saveAndNew').hidden = Boolean(historySlip);
+  renderPrintableSlip(activePreviewSlip);
+  openModal('previewModal');
+}
+
+function saveDraftToHistoryAndReset() {
+  if (!state.draft.items.length) return;
+  const snap = buildSlipSnapshot(null);
+  state.history.unshift(snap);
+
+  // Increment daily sequence
+  const prefix = state.draft.type === 'invoice' ? 'I' : 'Q';
+  const seqKey = `${compactDate(state.draft.date)}-${prefix}`;
+  state.seq[seqKey] = (state.seq[seqKey] || 0) + 1;
+
+  // Fresh draft
+  const nextDate = todayStr();
+  state.draft = {
+    type: state.draft.type,
+    number: makeSlipNumber(state.draft.type, nextDate, state.seq),
+    date: nextDate,
+    customer: '',
+    note: state.profile.defaultNote || '',
+    items: []
+  };
+
+  closeModal('previewModal');
+  renderAll();
+  showToast(ui().savedHistoryToast);
+}
+
+// High-DPI Canvas PNG Card Generator (Zero external deps, crisp system CJK fonts)
+function wrapTextLines(ctx, text, maxWidth) {
+  const chars = [...String(text || '')];
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    const test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+
+function renderSlipToPngBlob(slip) {
+  const t = ui();
+  const W = 900;
+  const scale = 2;
+  const padX = 56;
+  const innerW = W - padX * 2;
+  const fontBase = 'system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
+
+  // Measure height dynamically
+  const probe = document.createElement('canvas').getContext('2d');
+  probe.font = `500 24px ${fontBase}`;
+
+  const itemLayouts = slip.items.map(it => {
+    const nameLines = wrapTextLines(probe, it.name, 420);
+    return { item: it, nameLines, rowH: Math.max(54, nameLines.length * 32 + 24) };
+  });
+
+  const p = slip.profile || state.profile;
+  const bankText = [p.bankCode, p.bankName, p.bankAccount].filter(Boolean).join(' ');
+  const noteLines = slip.note ? wrapTextLines(probe, `${t.note}：${slip.note}`, innerW - 24) : [];
+  const bankLines = bankText ? wrapTextLines(probe, `${t.bankLabel}：${bankText}`, innerW - 36) : [];
+
+  const itemsH = itemLayouts.reduce((s, r) => s + r.rowH, 0);
+  const taxH = slip.taxEnabled ? 72 : 0;
+  const footerH = (noteLines.length ? noteLines.length * 30 + 18 : 0) + (bankLines.length ? bankLines.length * 30 + 36 : 0);
+  const H = 290 + itemsH + taxH + 110 + (footerH ? footerH + 34 : 0) + 44;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  const isInv = slip.type === 'invoice';
+  const accent = isInv ? '#a84232' : '#355446';
+
+  // Outer warm paper background
+  ctx.fillStyle = '#fbfaf6';
+  ctx.fillRect(0, 0, W, H);
+
+  // Top spine
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, W, 14);
+
+  // Subtle paper border
+  ctx.strokeStyle = '#dfd9cd';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, W - 2, H - 2);
+
+  // Header: Business & Stamp
+  const biz = p.businessName || t.defaultBiz;
+  ctx.fillStyle = '#272623';
+  ctx.font = `700 34px ${fontBase}`;
+  ctx.textBaseline = 'top';
+  ctx.fillText(biz, padX, 46);
+
+  const contact = [p.phone, p.lineId ? 'LINE: ' + p.lineId : ''].filter(Boolean).join('  ·  ');
+  if (contact) {
+    ctx.fillStyle = '#6e695f';
+    ctx.font = `400 21px ${fontBase}`;
+    ctx.fillText(contact, padX, 92);
+  }
+
+  // Stamp box
+  const stampText = isInv ? t.invoiceStamp : t.quoteStamp;
+  ctx.font = `700 26px ${fontBase}`;
+  const stampW = ctx.measureText(stampText).width + 38;
+  const stampX = W - padX - stampW;
+  const stampY = 44;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(stampX, stampY, stampW, 50);
+  ctx.fillStyle = accent;
+  ctx.textAlign = 'center';
+  ctx.fillText(stampText, stampX + stampW / 2, stampY + 12);
+  ctx.textAlign = 'left';
+
+  // Meta band
+  let y = 142;
+  ctx.strokeStyle = '#e2dcd0';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(padX, y);
+  ctx.lineTo(W - padX, y);
+  ctx.stroke();
+
+  y += 16;
+  ctx.fillStyle = '#272623';
+  ctx.font = `500 21px ${fontBase}`;
+  const metaLeft = `${t.slipNoLabel}：${slip.number}    ${t.dateLabel}：${slip.date.replaceAll('-', '/')}`;
+  ctx.fillText(metaLeft, padX, y);
+  if (slip.customer) {
+    ctx.textAlign = 'right';
+    ctx.fillText(`${t.customer}：${slip.customer}`, W - padX, y);
+    ctx.textAlign = 'left';
+  }
+
+  y += 42;
+  ctx.beginPath();
+  ctx.moveTo(padX, y);
+  ctx.lineTo(W - padX, y);
+  ctx.stroke();
+
+  // Table header
+  y += 18;
+  ctx.fillStyle = '#6e695f';
+  ctx.font = `600 20px ${fontBase}`;
+  ctx.fillText(t.itemCol, padX, y);
+  ctx.textAlign = 'right';
+  ctx.fillText(t.qtyCol, W - padX - 245, y);
+  ctx.fillText(t.unitPriceCol, W - padX - 125, y);
+  ctx.fillText(t.amountCol, W - padX, y);
+  ctx.textAlign = 'left';
+
+  y += 34;
+  ctx.strokeStyle = '#cfc7b8';
+  ctx.beginPath();
+  ctx.moveTo(padX, y);
+  ctx.lineTo(W - padX, y);
+  ctx.stroke();
+
+  // Table rows
+  for (const row of itemLayouts) {
+    const it = row.item;
+    const rowTop = y + 14;
+    ctx.fillStyle = '#272623';
+    ctx.font = `500 23px ${fontBase}`;
+    row.nameLines.forEach((ln, idx) => {
+      ctx.fillText(ln, padX, rowTop + idx * 32);
+    });
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#4a4740';
+    ctx.fillText(`${fmtNum(it.qty)} ${it.unit || t.defaultUnit}`, W - padX - 245, rowTop);
+    ctx.fillText(fmtNum(it.price), W - padX - 125, rowTop);
+    ctx.fillStyle = '#272623';
+    ctx.font = `600 23px ${fontBase}`;
+    ctx.fillText(fmtNum(it.price * it.qty), W - padX, rowTop);
+    ctx.textAlign = 'left';
+
+    y += row.rowH;
+    ctx.strokeStyle = '#ece6db';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, y);
+    ctx.lineTo(W - padX, y);
+    ctx.stroke();
+  }
+
+  // Totals
+  y += 22;
+  ctx.textAlign = 'right';
+  if (slip.taxEnabled) {
+    ctx.fillStyle = '#6e695f';
+    ctx.font = `400 22px ${fontBase}`;
+    ctx.fillText(`${t.subtotal}   NT$ ${fmtNum(slip.subtotal)}`, W - padX, y);
+    y += 34;
+    const taxLbl = slip.taxMode === 'included' ? t.taxIncl : t.taxExcl;
+    ctx.fillText(`${taxLbl}   NT$ ${fmtNum(slip.tax)}`, W - padX, y);
+    y += 38;
+  }
+
+  ctx.fillStyle = '#272623';
+  ctx.font = `700 32px ${fontBase}`;
+  ctx.fillText(`${t.total}   NT$ ${fmtNum(slip.total)}`, W - padX, y);
+  ctx.textAlign = 'left';
+  y += 58;
+
+  // Footer (Note + Bank info)
+  if (noteLines.length || bankLines.length) {
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#cfc7b8';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(padX, y);
+    ctx.lineTo(W - padX, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    y += 22;
+
+    if (noteLines.length) {
+      ctx.fillStyle = '#5c574f';
+      ctx.font = `400 21px ${fontBase}`;
+      for (const ln of noteLines) {
+        ctx.fillText(ln, padX, y);
+        y += 30;
+      }
+      y += 10;
+    }
+
+    if (bankLines.length) {
+      const boxH = bankLines.length * 30 + 26;
+      ctx.fillStyle = '#f2efe8';
+      ctx.fillRect(padX, y, innerW, boxH);
+      ctx.fillStyle = '#272623';
+      ctx.font = `600 21px ${fontBase}`;
+      let by = y + 14;
+      for (const ln of bankLines) {
+        ctx.fillText(ln, padX + 16, by);
+        by += 30;
+      }
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png');
+  });
+}
+
+async function shareOrDownloadImage() {
+  if (!activePreviewSlip) return;
+  const slip = activePreviewSlip;
+  const t = ui();
+  const label = slip.type === 'invoice' ? t.invoice : t.quote;
+  const filename = `${label}_${slip.number}.png`;
+
+  try {
+    const blob = await renderSlipToPngBlob(slip);
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: `${label} ${slip.number}` });
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast(t.imageDownloadedToast);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    showToast(String(err.message || err));
+  }
+}
+
+// History Modal
+function renderHistoryModal() {
+  const t = ui();
+  const list = el('historyList');
+  const empty = el('emptyHistory');
+  list.innerHTML = '';
+  empty.hidden = state.history.length > 0;
+
+  for (const slip of state.history) {
+    const li = document.createElement('li');
+    li.className = 'history-card';
+
+    const top = document.createElement('div');
+    top.className = 'history-top';
+
+    const meta = document.createElement('div');
+    meta.className = 'history-meta';
+    const pill = document.createElement('span');
+    pill.className = 'type-pill ' + slip.type;
+    pill.textContent = slip.type === 'invoice' ? t.invoice : t.quote;
+    const info = document.createElement('span');
+    info.className = 'mono-text';
+    info.textContent = `${slip.number} · ${slip.date}${slip.customer ? ' · ' + slip.customer : ''}`;
+    meta.append(pill, info);
+
+    const total = document.createElement('div');
+    total.className = 'history-total';
+    total.textContent = fmtMoney(slip.total);
+    top.append(meta, total);
+
+    const actions = document.createElement('div');
+    actions.className = 'history-actions';
+
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className = 'mini-btn';
+    viewBtn.textContent = t.viewBtn;
+    viewBtn.onclick = () => {
+      closeModal('historyModal');
+      openPreview(slip);
+    };
+    actions.append(viewBtn);
+
+    if (slip.type === 'quote') {
+      const toInv = document.createElement('button');
+      toInv.type = 'button';
+      toInv.className = 'mini-btn accent-text';
+      toInv.textContent = t.toInvoiceBtn;
+      toInv.onclick = () => {
+        const d = todayStr();
+        state.draft = {
+          type: 'invoice',
+          number: makeSlipNumber('invoice', d, state.seq),
+          date: d,
+          customer: slip.customer || '',
+          note: slip.note || state.profile.defaultNote || '',
+          items: slip.items.map(x => ({ ...x, id: uid() }))
+        };
+        closeModal('historyModal');
+        renderAll();
+        showToast(t.convertedToast);
+      };
+      actions.append(toInv);
+    }
+
+    const dupBtn = document.createElement('button');
+    dupBtn.type = 'button';
+    dupBtn.className = 'mini-btn';
+    dupBtn.textContent = t.dupBtn;
+    dupBtn.onclick = () => {
+      const d = todayStr();
+      state.draft = {
+        type: slip.type,
+        number: makeSlipNumber(slip.type, d, state.seq),
+        date: d,
+        customer: slip.customer || '',
+        note: slip.note || '',
+        items: slip.items.map(x => ({ ...x, id: uid() }))
+      };
+      closeModal('historyModal');
+      renderAll();
+      showToast(t.duplicatedToast);
+    };
+    actions.append(dupBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'danger-link';
+    delBtn.textContent = t.delBtn;
+    delBtn.onclick = () => {
+      if (!confirm(t.confirmDeleteHistory)) return;
+      state.history = state.history.filter(x => x.id !== slip.id);
+      renderAll();
+      renderHistoryModal();
+    };
+    actions.append(delBtn);
+
+    li.append(top, actions);
+    list.append(li);
+  }
+}
+
+// JSON Backup Export / Import
+function exportBackup() {
+  const payload = {
+    app: 'quick-quote',
+    exportedAt: new Date().toISOString(),
+    data: state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.setAttribute('href', url);
+  a.download = `quick-quote-backup-${compactDate(todayStr())}.json`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  showToast(ui().backupExportedToast);
+}
+
+function importBackupFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || ''));
+      const data = parsed?.app === 'quick-quote' && parsed.data ? parsed.data : parsed;
+      if (!data || !Array.isArray(data.presets) || !Array.isArray(data.history)) {
+        throw new Error('bad format');
+      }
+      const base = createInitialState();
+      state = {
+        profile: { ...base.profile, ...(data.profile || {}) },
+        prefs: { ...base.prefs, ...(data.prefs || {}) },
+        presets: data.presets,
+        draft: data.draft ? { ...base.draft, ...data.draft } : base.draft,
+        history: data.history,
+        seq: data.seq && typeof data.seq === 'object' ? data.seq : {}
+      };
+      renderAll();
+      renderHistoryModal();
+      showToast(ui().backupImportedToast);
+    } catch {
+      showToast(ui().backupInvalidToast);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Language Translation
+function translate() {
+  const code = currentLangCode();
+  const t = messages[code];
+  const u = ui();
+  document.documentElement.lang = code;
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  const localTitle = LOCAL_TITLES[code] || u.appTitle;
+  document.title = localTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+
+  // App UI labels
+  el('appTitle').textContent = localTitle;
+  el('labelHistory').textContent = u.history;
+  el('labelProfile').textContent = u.profile;
+  el('catalogTitle').textContent = u.catalogTitle;
+  el('deskAddPreset').textContent = u.addPreset;
+  el('deskAddCustom').textContent = u.addCustom;
+  el('presetSearch').placeholder = u.searchPreset;
+  el('modalPresetSearch').placeholder = u.searchPreset;
+  el('typeQuote').textContent = u.quote;
+  el('typeInvoice').textContent = u.invoice;
+  el('labelCustomer').textContent = u.customer;
+  el('customerInput').placeholder = u.customerPh;
+  el('labelNote').textContent = u.note;
+  el('noteInput').placeholder = u.notePh;
+  el('emptyTitle').textContent = u.emptyTitle;
+  el('emptySub').textContent = u.emptySub;
+  el('labelQuickPresets').textContent = u.quickPresets;
+  el('openPresetDrawer').textContent = u.allManage;
+  el('mobileAddCustom').textContent = u.addCustom;
+  el('clearSlip').textContent = u.clearSlip;
+  el('deskClearSlip').textContent = u.clearShort;
+  el('labelTotal').textContent = u.total;
+  el('previewTear').textContent = u.previewTear;
+  el('closePreview').textContent = u.backEdit;
+  el('saveAndNew').textContent = u.saveAndNew;
+  el('shareImageBtn').textContent = u.shareImage;
+  el('printPdfBtn').textContent = u.printPdf;
+  el('emptyHistoryText').textContent = u.emptyHistory;
+
+  renderAll();
+}
+
+// Event Bindings
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:quick-quote:v001:' + langStorageKey, choice);
+    else localStorage.removeItem('archive:quick-quote:v001:' + langStorageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => helpDialog.showModal();
+
+el('typeQuote').onclick = () => switchSlipType('quote');
+el('typeInvoice').onclick = () => switchSlipType('invoice');
+el('slipDate').onchange = e => {
+  state.draft.date = e.target.value || todayStr();
+  state.draft.number = makeSlipNumber(state.draft.type, state.draft.date, state.seq);
+  renderAll();
+};
+el('customerInput').oninput = e => { state.draft.customer = e.target.value; saveState(); };
+el('noteInput').oninput = e => { state.draft.note = e.target.value; saveState(); };
+
+el('deskAddPreset').onclick = () => openItemForm({ mode: 'add-preset' });
+el('deskAddCustom').onclick = () => openItemForm({ mode: 'add-custom' });
+el('mobileAddCustom').onclick = () => openItemForm({ mode: 'add-custom' });
+el('modalAddPreset').onclick = () => openItemForm({ mode: 'add-preset' });
+
+el('presetSearch').oninput = e => renderPresetList(el('deskPresetList'), e.target.value);
+el('modalPresetSearch').oninput = e => renderPresetList(el('modalPresetList'), e.target.value);
+
+el('openPresetDrawer').onclick = () => {
+  el('modalPresetSearch').value = '';
+  renderPresetList(el('modalPresetList'), '');
+  openModal('presetModal');
+};
+el('closePresetModal').onclick = () => closeModal('presetModal');
+
+el('closeItemForm').onclick = () => closeModal('itemFormModal');
+el('cancelItemForm').onclick = () => closeModal('itemFormModal');
+
+el('openProfile').onclick = openProfileModal;
+el('editSenderInline').onclick = openProfileModal;
+el('closeProfileModal').onclick = () => closeModal('profileModal');
+el('cancelProfile').onclick = () => closeModal('profileModal');
+
+el('openHistory').onclick = () => {
+  renderHistoryModal();
+  openModal('historyModal');
+};
+el('closeHistoryModal').onclick = () => closeModal('historyModal');
+
+el('clearSlip').onclick = clearDraftSlip;
+el('deskClearSlip').onclick = clearDraftSlip;
+
+el('previewTear').onclick = () => openPreview(null);
+el('closePreview').onclick = () => closeModal('previewModal');
+el('saveAndNew').onclick = saveDraftToHistoryAndReset;
+el('shareImageBtn').onclick = shareOrDownloadImage;
+el('printPdfBtn').onclick = () => window.print();
+
+el('exportBackupBtn').onclick = exportBackup;
+el('importBackupBtn').onclick = () => el('importBackupFile').click();
+el('importBackupFile').onchange = e => {
+  importBackupFile(e.target.files?.[0]);
+  e.target.value = '';
+};
+
+// Preferences in Help Dialog
+el('prefTaxEnabled').onchange = e => {
+  state.prefs.taxEnabled = e.target.checked;
+  renderAll();
+};
+for (const radio of document.querySelectorAll('input[name="taxMode"]')) {
+  radio.onchange = e => {
+    if (e.target.checked) {
+      state.prefs.taxMode = e.target.value;
+      renderAll();
+    }
+  };
+}
+
+// Backdrop & Escape close
+for (const modalId of ['previewModal', 'presetModal', 'itemFormModal', 'profileModal', 'historyModal']) {
+  const backdrop = el(modalId);
+  backdrop.addEventListener('click', e => {
+    if (e.target === backdrop) closeModal(modalId);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  for (const modalId of ['itemFormModal', 'previewModal', 'presetModal', 'profileModal', 'historyModal']) {
+    if (!el(modalId).hidden) {
+      closeModal(modalId);
+      break;
+    }
+  }
+});
+
+// Init
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'quick-quote-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

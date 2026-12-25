@@ -3,8 +3,11 @@
 const el = id => document.getElementById(id);
 const langStorageKey = 'quick-quote.language';
 const stateStorageKey = 'quick-quote.state';
+const STATE_SCHEMA_VERSION = 2;
+const SHARE_URL = 'https://peterkuo.github.io/quick-quote/';
 const language = el('language');
 const helpDialog = document.querySelector('dialog');
+let lastFocusedBeforeModal = null;
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
@@ -82,7 +85,16 @@ const UI_COPY = {
     confirmDeleteHistory: '確定要刪除這筆底稿嗎？',
     confirmDeletePreset: '確定要刪除這個常用項目嗎？',
     defaultUnit: '式',
-    defaultBiz: '報價／請款單'
+    defaultBiz: '報價／請款單',
+    helpPrefsTitle: '偏好設定',
+    helpTaxLabel: '啟用 5% 營業稅計算',
+    helpTaxExcl: '外加 5%（未稅）',
+    helpTaxIncl: '內含 5%（含稅）',
+    helpUsageTitle: '使用方式',
+    helpUsageP1: '先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。',
+    helpUsageP2: '點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。',
+    helpUsageP3: '按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。',
+    helpMultiInstall: '提示：在 iPhone／iPad 上透過 Safari 多次「加入主畫面」，可為不同身分（如個人接案與公司行號）各自獨立保存資料；Android 同瀏覽器設定檔通常共用資料。'
   },
   en: {
     appTitle: 'Quick Quote',
@@ -152,7 +164,16 @@ const UI_COPY = {
     confirmDeleteHistory: 'Delete this saved slip?',
     confirmDeletePreset: 'Delete this saved item?',
     defaultUnit: 'ea',
-    defaultBiz: 'Quote / Invoice'
+    defaultBiz: 'Quote / Invoice',
+    helpPrefsTitle: 'Preferences',
+    helpTaxLabel: 'Enable 5% tax calculation',
+    helpTaxExcl: 'Add 5% (tax excluded)',
+    helpTaxIncl: 'Incl. 5% (tax included)',
+    helpUsageTitle: 'How to use',
+    helpUsageP1: 'Open <strong>My Info</strong> to add your contact and payment details. Everything stays privately on this device.',
+    helpUsageP2: 'Tap <strong>Saved Items</strong> or add a one-off item, adjust quantities, then tap <strong>Preview & Tear</strong> to share a PNG card or print to PDF.',
+    helpUsageP3: 'Tap <strong>Save & New</strong> to archive a slip. Open <strong>History</strong> to convert any quote into an invoice in one tap, or export a JSON backup.',
+    helpMultiInstall: 'Tip: On iPhone/iPad, adding multiple copies from Safari isolates each icon’s storage (e.g. personal vs. business). On Android, shortcuts in the same Chrome profile usually share data.'
   }
 };
 
@@ -211,6 +232,7 @@ function createInitialState() {
   const date = todayStr();
   const seq = {};
   return {
+    schemaVersion: STATE_SCHEMA_VERSION,
     profile: {
       businessName: '',
       phone: '',
@@ -238,23 +260,126 @@ function createInitialState() {
   };
 }
 
+function sanitizeAmount(val, fallback = 0) {
+  const n = Number(val);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+function sanitizeLineItem(it, fallbackUnit) {
+  if (!it || typeof it !== 'object') return null;
+  const name = typeof it.name === 'string' ? it.name.trim() : '';
+  if (!name) return null;
+  return {
+    id: typeof it.id === 'string' && it.id ? it.id : uid(),
+    presetId: typeof it.presetId === 'string' ? it.presetId : undefined,
+    name,
+    unit: typeof it.unit === 'string' && it.unit.trim() ? it.unit.trim() : fallbackUnit,
+    price: sanitizeAmount(it.price, 0),
+    qty: Math.max(1, sanitizeAmount(it.qty, 1))
+  };
+}
+
+function sanitizePreset(p, fallbackUnit) {
+  if (!p || typeof p !== 'object') return null;
+  const name = typeof p.name === 'string' ? p.name.trim() : '';
+  if (!name) return null;
+  return {
+    id: typeof p.id === 'string' && p.id ? p.id : uid(),
+    name,
+    unit: typeof p.unit === 'string' && p.unit.trim() ? p.unit.trim() : fallbackUnit,
+    price: sanitizeAmount(p.price, 0),
+    useCount: sanitizeAmount(p.useCount, 0)
+  };
+}
+
+function sanitizeHistorySlip(slip, fallbackUnit) {
+  if (!slip || typeof slip !== 'object') return null;
+  const items = Array.isArray(slip.items)
+    ? slip.items.map(it => sanitizeLineItem(it, fallbackUnit)).filter(Boolean)
+    : [];
+  const type = slip.type === 'invoice' ? 'invoice' : 'quote';
+  const date = typeof slip.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(slip.date) ? slip.date : todayStr();
+  const taxEnabled = Boolean(slip.taxEnabled);
+  const taxMode = slip.taxMode === 'included' ? 'included' : 'excluded';
+  const computed = calcTotals(items, taxEnabled, taxMode);
+  return {
+    id: typeof slip.id === 'string' && slip.id ? slip.id : uid(),
+    type,
+    number: typeof slip.number === 'string' && slip.number ? slip.number : makeSlipNumber(type, date, {}),
+    date,
+    customer: typeof slip.customer === 'string' ? slip.customer : '',
+    note: typeof slip.note === 'string' ? slip.note : '',
+    items,
+    taxEnabled,
+    taxMode,
+    subtotal: Number.isFinite(Number(slip.subtotal)) ? Math.round(Number(slip.subtotal)) : computed.subtotal,
+    tax: Number.isFinite(Number(slip.tax)) ? Math.round(Number(slip.tax)) : computed.tax,
+    total: Number.isFinite(Number(slip.total)) ? Math.round(Number(slip.total)) : computed.total,
+    profile: slip.profile && typeof slip.profile === 'object' ? { ...slip.profile } : undefined,
+    createdAt: typeof slip.createdAt === 'string' ? slip.createdAt : new Date().toISOString()
+  };
+}
+
+function normalizeState(parsed) {
+  const base = createInitialState();
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
+  const fallbackUnit = ui().defaultUnit;
+  const rawProfile = parsed.profile && typeof parsed.profile === 'object' && !Array.isArray(parsed.profile) ? parsed.profile : {};
+  const rawPrefs = parsed.prefs && typeof parsed.prefs === 'object' && !Array.isArray(parsed.prefs) ? parsed.prefs : {};
+  const rawDraft = parsed.draft && typeof parsed.draft === 'object' && !Array.isArray(parsed.draft) ? parsed.draft : {};
+  const rawSeq = parsed.seq && typeof parsed.seq === 'object' && !Array.isArray(parsed.seq) ? parsed.seq : {};
+  const seq = {};
+  for (const [k, v] of Object.entries(rawSeq)) {
+    if (Number.isFinite(Number(v)) && Number(v) >= 0) seq[k] = Math.round(Number(v));
+  }
+  const type = rawDraft.type === 'invoice' ? 'invoice' : 'quote';
+  const date = typeof rawDraft.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDraft.date) ? rawDraft.date : todayStr();
+  const rawPresets = Array.isArray(parsed.presets)
+    ? parsed.presets.map(p => sanitizePreset(p, fallbackUnit)).filter(Boolean)
+    : base.presets;
+  const presets = Array.isArray(parsed.presets) && parsed.presets.length > 0 && rawPresets.length === 0
+    ? base.presets
+    : rawPresets;
+  const draftItems = Array.isArray(rawDraft.items)
+    ? rawDraft.items.map(it => sanitizeLineItem(it, fallbackUnit)).filter(Boolean)
+    : [];
+  const history = Array.isArray(parsed.history)
+    ? parsed.history.map(s => sanitizeHistorySlip(s, fallbackUnit)).filter(Boolean)
+    : [];
+  return {
+    schemaVersion: STATE_SCHEMA_VERSION,
+    profile: {
+      businessName: typeof rawProfile.businessName === 'string' ? rawProfile.businessName : '',
+      phone: typeof rawProfile.phone === 'string' ? rawProfile.phone : '',
+      lineId: typeof rawProfile.lineId === 'string' ? rawProfile.lineId : '',
+      bankCode: typeof rawProfile.bankCode === 'string' ? rawProfile.bankCode : '',
+      bankName: typeof rawProfile.bankName === 'string' ? rawProfile.bankName : '',
+      bankAccount: typeof rawProfile.bankAccount === 'string' ? rawProfile.bankAccount : '',
+      defaultNote: typeof rawProfile.defaultNote === 'string' ? rawProfile.defaultNote : ''
+    },
+    prefs: {
+      taxEnabled: Boolean(rawPrefs.taxEnabled),
+      taxMode: rawPrefs.taxMode === 'included' ? 'included' : 'excluded'
+    },
+    presets,
+    draft: {
+      type,
+      number: typeof rawDraft.number === 'string' && rawDraft.number ? rawDraft.number : makeSlipNumber(type, date, seq),
+      date,
+      customer: typeof rawDraft.customer === 'string' ? rawDraft.customer : '',
+      note: typeof rawDraft.note === 'string' ? rawDraft.note : '',
+      items: draftItems
+    },
+    history,
+    seq
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(stateStorageKey);
     if (!raw) return createInitialState();
-    const parsed = JSON.parse(raw);
-    const base = createInitialState();
-    const merged = {
-      profile: { ...base.profile, ...(parsed.profile || {}) },
-      prefs: { ...base.prefs, ...(parsed.prefs || {}) },
-      presets: Array.isArray(parsed.presets) ? parsed.presets : base.presets,
-      draft: { ...base.draft, ...(parsed.draft || {}), items: Array.isArray(parsed.draft?.items) ? parsed.draft.items : [] },
-      history: Array.isArray(parsed.history) ? parsed.history : [],
-      seq: parsed.seq && typeof parsed.seq === 'object' ? parsed.seq : {}
-    };
-    if (!merged.draft.date) merged.draft.date = todayStr();
-    if (!merged.draft.number) merged.draft.number = makeSlipNumber(merged.draft.type, merged.draft.date, merged.seq);
-    return merged;
+    return normalizeState(JSON.parse(raw));
   } catch {
     return createInitialState();
   }
@@ -298,20 +423,70 @@ function showToast(text, onUndo = null) {
   } else {
     btn.hidden = true;
   }
-  toast.hidden = false;
+  toast.setAttribute('aria-hidden', 'false');
+  toast.classList.add('is-open');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
+    toast.classList.remove('is-open');
+    toast.setAttribute('aria-hidden', 'true');
     undoHandler = null;
-  }, onUndo ? 5000 : 2400);
+  }, onUndo ? 5000 : 1800);
 }
 
 el('toastUndo').onclick = () => {
   if (undoHandler) undoHandler();
-  el('toast').hidden = true;
+  const toast = el('toast');
+  toast.classList.remove('is-open');
+  toast.setAttribute('aria-hidden', 'true');
   clearTimeout(toastTimer);
   undoHandler = null;
 };
+
+async function copyTextFallback(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+async function shareAppLink() {
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  const title = LOCAL_TITLES[code] || ui().appTitle;
+  const shareText = t.shareText || title;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text: shareText, url: SHARE_URL });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const copied = await copyTextFallback(SHARE_URL);
+  if (copied) {
+    showToast(t.linkCopied || 'Link copied');
+  } else {
+    showToast(SHARE_URL);
+  }
+}
 
 // Rendering
 function renderAll() {
@@ -585,12 +760,29 @@ function switchSlipType(nextType) {
 }
 
 // Modal helpers
+const MODAL_IDS = ['previewModal', 'presetModal', 'itemFormModal', 'profileModal', 'historyModal'];
+
+function anyModalOpen() {
+  return MODAL_IDS.some(id => !el(id).hidden);
+}
+
 function openModal(id) {
+  if (!anyModalOpen() && document.activeElement instanceof HTMLElement) {
+    lastFocusedBeforeModal = document.activeElement;
+  }
   el(id).hidden = false;
+  document.body.style.overflow = 'hidden';
 }
 
 function closeModal(id) {
   el(id).hidden = true;
+  if (!anyModalOpen()) {
+    document.body.style.overflow = '';
+    if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected) {
+      lastFocusedBeforeModal.focus({ preventScroll: true });
+    }
+    lastFocusedBeforeModal = null;
+  }
 }
 
 // Item Form (Add/Edit Preset, Add One-Off, Edit Slip Item)
@@ -800,7 +992,7 @@ function renderPrintableSlip(slip) {
       </div>
       <div class="slip-doc-meta">
         <span>${t.slipNoLabel}：<strong class="mono-text">${escapeHtml(slip.number)}</strong></span>
-        <span>${t.dateLabel}：<strong class="mono-text">${escapeHtml(slip.date.replaceAll('-', '/'))}</strong></span>
+        <span>${t.dateLabel}：<strong class="mono-text">${escapeHtml(String(slip.date || '').replaceAll('-', '/'))}</strong></span>
         ${slip.customer ? `<span>${t.customer}：<strong>${escapeHtml(slip.customer)}</strong></span>` : ''}
       </div>
       <table class="slip-doc-table">
@@ -930,20 +1122,6 @@ function renderSlipToPngBlob(slip) {
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, W - 2, H - 2);
 
-  // Header: Business & Stamp
-  const biz = p.businessName || t.defaultBiz;
-  ctx.fillStyle = '#272623';
-  ctx.font = `700 34px ${fontBase}`;
-  ctx.textBaseline = 'top';
-  ctx.fillText(biz, padX, 46);
-
-  const contact = [p.phone, p.lineId ? 'LINE: ' + p.lineId : ''].filter(Boolean).join('  ·  ');
-  if (contact) {
-    ctx.fillStyle = '#6e695f';
-    ctx.font = `400 21px ${fontBase}`;
-    ctx.fillText(contact, padX, 92);
-  }
-
   // Stamp box
   const stampText = isInv ? t.invoiceStamp : t.quoteStamp;
   ctx.font = `700 26px ${fontBase}`;
@@ -958,6 +1136,21 @@ function renderSlipToPngBlob(slip) {
   ctx.fillText(stampText, stampX + stampW / 2, stampY + 12);
   ctx.textAlign = 'left';
 
+  // Header text bounded away from stamp box
+  const headerMaxW = Math.max(200, stampX - padX - 24);
+  const biz = p.businessName || t.defaultBiz;
+  ctx.fillStyle = '#272623';
+  ctx.font = `700 34px ${fontBase}`;
+  ctx.textBaseline = 'top';
+  ctx.fillText(biz, padX, 46, headerMaxW);
+
+  const contact = [p.phone, p.lineId ? 'LINE: ' + p.lineId : ''].filter(Boolean).join('  ·  ');
+  if (contact) {
+    ctx.fillStyle = '#666057';
+    ctx.font = `400 21px ${fontBase}`;
+    ctx.fillText(contact, padX, 92, headerMaxW);
+  }
+
   // Meta band
   let y = 142;
   ctx.strokeStyle = '#e2dcd0';
@@ -970,11 +1163,11 @@ function renderSlipToPngBlob(slip) {
   y += 16;
   ctx.fillStyle = '#272623';
   ctx.font = `500 21px ${fontBase}`;
-  const metaLeft = `${t.slipNoLabel}：${slip.number}    ${t.dateLabel}：${slip.date.replaceAll('-', '/')}`;
-  ctx.fillText(metaLeft, padX, y);
+  const metaLeft = `${t.slipNoLabel}：${slip.number}    ${t.dateLabel}：${String(slip.date || '').replaceAll('-', '/')}`;
+  ctx.fillText(metaLeft, padX, y, innerW * 0.62);
   if (slip.customer) {
     ctx.textAlign = 'right';
-    ctx.fillText(`${t.customer}：${slip.customer}`, W - padX, y);
+    ctx.fillText(`${t.customer}：${slip.customer}`, W - padX, y, innerW * 0.36);
     ctx.textAlign = 'left';
   }
 
@@ -1246,18 +1439,11 @@ function importBackupFile(file) {
     try {
       const parsed = JSON.parse(String(reader.result || ''));
       const data = parsed?.app === 'quick-quote' && parsed.data ? parsed.data : parsed;
-      if (!data || !Array.isArray(data.presets) || !Array.isArray(data.history)) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          !Array.isArray(data.presets) || !Array.isArray(data.history)) {
         throw new Error('bad format');
       }
-      const base = createInitialState();
-      state = {
-        profile: { ...base.profile, ...(data.profile || {}) },
-        prefs: { ...base.prefs, ...(data.prefs || {}) },
-        presets: data.presets,
-        draft: data.draft ? { ...base.draft, ...data.draft } : base.draft,
-        history: data.history,
-        seq: data.seq && typeof data.seq === 'object' ? data.seq : {}
-      };
+      state = normalizeState(data);
       renderAll();
       renderHistoryModal();
       showToast(ui().backupImportedToast);
@@ -1280,6 +1466,11 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  el('shareAppBtn').setAttribute('aria-label', t.shareApp);
+  el('shareAppBtn').setAttribute('title', t.shareApp);
+  el('errorBannerText').textContent = t.errorNotice;
+  el('errorReloadBtn').textContent = t.reloadApp;
+  el('errorResetBtn').textContent = t.resetApp;
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
 
   // App UI labels
@@ -1311,6 +1502,15 @@ function translate() {
   el('shareImageBtn').textContent = u.shareImage;
   el('printPdfBtn').textContent = u.printPdf;
   el('emptyHistoryText').textContent = u.emptyHistory;
+  el('helpPrefsTitle').textContent = u.helpPrefsTitle;
+  el('labelPrefTax').textContent = u.helpTaxLabel;
+  el('labelTaxExcl').textContent = u.helpTaxExcl;
+  el('labelTaxIncl').textContent = u.helpTaxIncl;
+  el('helpUsageTitle').textContent = u.helpUsageTitle;
+  el('helpUsageP1').innerHTML = u.helpUsageP1;
+  el('helpUsageP2').innerHTML = u.helpUsageP2;
+  el('helpUsageP3').innerHTML = u.helpUsageP3;
+  if (el('helpMultiInstall')) el('helpMultiInstall').textContent = u.helpMultiInstall;
 
   renderAll();
 }
@@ -1332,6 +1532,46 @@ language.onchange = () => {
 
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => helpDialog.showModal();
+el('shareAppBtn').onclick = shareAppLink;
+
+// Global error escape hatch
+function showErrorEscapeHatch() {
+  const banner = el('errorBanner');
+  if (!banner) return;
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  el('errorBannerText').textContent = t.errorNotice;
+  el('errorReloadBtn').textContent = t.reloadApp;
+  el('errorResetBtn').textContent = t.resetApp;
+  banner.hidden = false;
+}
+
+function reloadPage() {
+  const fn = location['reload'];
+  if (typeof fn === 'function') fn.call(location);
+  else location.assign(location.href);
+}
+
+el('errorReloadBtn').onclick = reloadPage;
+el('errorResetBtn').onclick = () => {
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  if (!confirm(t.resetConfirm)) return;
+  try { localStorage.removeItem(stateStorageKey); } catch {}
+  try { localStorage.removeItem(langStorageKey); } catch {}
+  reloadPage();
+};
+
+window.addEventListener('error', event => {
+  if (event && event.message && /ResizeObserver loop/i.test(event.message)) return;
+  showErrorEscapeHatch();
+});
+
+window.addEventListener('unhandledrejection', event => {
+  const reason = event && event.reason;
+  if (reason && reason.name === 'AbortError') return;
+  showErrorEscapeHatch();
+});
 
 el('typeQuote').onclick = () => switchSlipType('quote');
 el('typeInvoice').onclick = () => switchSlipType('invoice');
@@ -1402,8 +1642,8 @@ for (const radio of document.querySelectorAll('input[name="taxMode"]')) {
   };
 }
 
-// Backdrop & Escape close
-for (const modalId of ['previewModal', 'presetModal', 'itemFormModal', 'profileModal', 'historyModal']) {
+// Backdrop, Escape & ? shortcut
+for (const modalId of MODAL_IDS) {
   const backdrop = el(modalId);
   backdrop.addEventListener('click', e => {
     if (e.target === backdrop) closeModal(modalId);
@@ -1411,11 +1651,22 @@ for (const modalId of ['previewModal', 'presetModal', 'itemFormModal', 'profileM
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  for (const modalId of ['itemFormModal', 'previewModal', 'presetModal', 'profileModal', 'historyModal']) {
-    if (!el(modalId).hidden) {
-      closeModal(modalId);
-      break;
+  if (e.key === 'Escape') {
+    if (helpDialog?.open) return;
+    for (const modalId of ['itemFormModal', 'previewModal', 'presetModal', 'profileModal', 'historyModal']) {
+      if (!el(modalId).hidden) {
+        closeModal(modalId);
+        break;
+      }
+    }
+    return;
+  }
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (!helpDialog.open) {
+      e.preventDefault();
+      helpDialog.showModal();
     }
   }
 });

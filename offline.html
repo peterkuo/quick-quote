@@ -6,16 +6,22 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f2efe8">
   <meta name="description" content="Quick Quote — a clean, offline-first quote and invoice pad for phones, tablets, and desktops.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Quick Quote — 報價請款單">
+  <meta property="og:description" content="A clean, offline-first quote and invoice pad for freelancers, small shops, and field technicians. 30-second slips, PNG cards, PDF print, stored locally.">
+  <meta property="og:url" content="https://peterkuo.github.io/quick-quote/">
+  <meta property="og:image" content="https://peterkuo.github.io/quick-quote/icons/app-512.png">
   <title>Quick Quote</title>
   <meta name="robots" content="noindex">
   <style>
 :root {
   --bg: #f2efe8;
-  --paper: #fbfaf6;
+  --surface: #fbfaf6;
+  --paper: var(--surface);
   --paper-alt: #f5f2ea;
   --ink: #272623;
-  --ink-muted: #6e695f;
-  --ink-soft: #979084;
+  --ink-muted: #666057;
+  --ink-soft: #6a645a;
   --line: #e2dcd0;
   --line-strong: #cfc7b8;
   --spine: #8c7a65;
@@ -28,8 +34,9 @@
   --danger: #a84232;
   --radius: 12px;
   --radius-sm: 8px;
+  --tap-min: 44px;
   --top-gap: 44px;
-  --shadow: 0 2px 10px rgba(39, 38, 35, 0.06), 0 1px 2px rgba(39, 38, 35, 0.05);
+  --shadow: 0 2px 12px rgba(39, 38, 35, 0.06), 0 1px 2px rgba(39, 38, 35, 0.05);
 }
 
 *, *::before, *::after {
@@ -109,14 +116,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .topbar {
   width: 100%;
   max-width: 1120px;
-  margin: 0 auto 12px;
-  display: flex;
+  margin: 0 auto 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "brand quick"
+    "actions actions";
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
 .brand {
+  grid-area: brand;
   display: flex;
   align-items: baseline;
   gap: 7px;
@@ -125,7 +136,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .brand strong {
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
@@ -142,43 +153,59 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   color: var(--ink-soft);
 }
 
-.topbar-actions {
+.topbar-quick {
+  grid-area: quick;
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
 }
 
+.topbar-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
 .ghost-btn {
   position: relative;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 6px 11px;
+  padding: 6px 13px;
   font-size: 0.85rem;
-  min-height: 36px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 6px;
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
 }
 
 .ghost-btn:hover {
   background: var(--paper-alt);
+  border-color: var(--spine);
+}
+
+.ghost-btn:active {
+  transform: scale(0.98);
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 20px;
+  height: 20px;
   padding: 0 5px;
   border-radius: 999px;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--surface);
   font-size: 0.72rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -192,21 +219,30 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 #language {
+  margin-inline-start: auto;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
   border-radius: 999px;
-  padding: 5px 8px;
-  font-size: 0.82rem;
-  min-height: 36px;
-  max-width: 96px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  min-height: var(--tap-min);
+  max-width: 124px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#language:hover {
+  background: var(--paper-alt);
+  border-color: var(--spine);
 }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   font-size: 1rem;
   font-weight: 600;
@@ -214,27 +250,37 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
 }
 
 .icon-btn:hover {
   background: var(--paper-alt);
+  border-color: var(--spine);
 }
 
-@media (max-width: 460px) {
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 720px) {
   .topbar {
-    flex-wrap: wrap;
-    row-gap: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
   .topbar-actions {
-    margin-left: auto;
+    order: 2;
+    margin-inline-start: auto;
+    width: auto;
+    flex-shrink: 0;
   }
-  .ghost-btn {
-    padding: 5px 9px;
-    font-size: 0.82rem;
+  .topbar-quick {
+    order: 3;
   }
   #language {
-    max-width: 82px;
-    font-size: 0.78rem;
+    margin-inline-start: 0;
+    max-width: 120px;
   }
 }
 
@@ -325,10 +371,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: var(--paper-alt);
   color: var(--ink);
   border-radius: var(--radius-sm);
-  padding: 5px 10px;
-  font-size: 0.82rem;
-  min-height: 34px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .mini-btn:hover {
@@ -341,10 +391,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .search-box input, .preset-toolbar input {
   width: 100%;
+  min-height: var(--tap-min);
   border: 1px solid var(--line-strong);
   background: var(--paper-alt);
   border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  padding: 8px 11px;
   font-size: 0.9rem;
 }
 
@@ -361,26 +412,29 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .preset-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   border: 1px solid var(--line);
   background: var(--paper-alt);
   border-radius: var(--radius-sm);
-  padding: 4px 6px 4px 4px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  padding: 3px 4px;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 
 .preset-row:hover {
   border-color: var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(39, 38, 35, 0.05);
 }
 
 .preset-add-btn {
   flex: 1;
   min-width: 0;
+  min-height: var(--tap-min);
   border: 0;
   background: transparent;
-  text-align: left;
-  padding: 7px 8px;
+  text-align: start;
+  padding: 8px 10px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -405,9 +459,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   border: 0;
   background: transparent;
   color: var(--ink-muted);
-  padding: 6px 8px;
-  font-size: 0.82rem;
+  min-height: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 6px 10px;
+  font-size: 0.84rem;
   border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .preset-edit-btn:hover {
@@ -472,15 +531,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   color: var(--ink-muted);
   font-size: 0.9rem;
   font-weight: 600;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
-  min-height: 34px;
+  min-height: var(--tap-min);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .seg-btn.active {
   background: var(--accent);
-  color: var(--paper);
+  color: var(--surface);
 }
 
 .slip-meta {
@@ -489,13 +548,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   gap: 8px;
   font-size: 0.84rem;
   color: var(--ink-muted);
+  flex-wrap: wrap;
 }
 
 .date-input {
   border: 1px solid var(--line);
   background: var(--paper-alt);
   border-radius: 6px;
-  padding: 4px 7px;
+  padding: 5px 8px;
+  min-height: 40px;
   font-size: 0.82rem;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -506,7 +567,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   align-items: center;
   gap: 10px;
   border-bottom: 1px solid var(--line);
-  padding-bottom: 6px;
+  padding-bottom: 4px;
+  transition: border-color 0.15s ease;
 }
 
 .field-row label {
@@ -519,9 +581,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .field-row input {
   flex: 1;
   min-width: 0;
+  min-height: 40px;
   border: 0;
   background: transparent;
-  padding: 4px 2px;
+  padding: 6px 2px;
   font-size: 0.94rem;
 }
 
@@ -531,6 +594,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .field-row:focus-within {
   border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 0 var(--accent);
 }
 
 /* Line Items */
@@ -586,12 +650,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .item-name-btn {
   border: 0;
   background: transparent;
-  padding: 0;
-  text-align: left;
+  padding: 4px 0;
+  min-height: 32px;
+  text-align: start;
   font-weight: 600;
   font-size: 0.96rem;
   color: var(--ink);
   word-break: break-word;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.item-name-btn:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .item-unit-price {
@@ -627,36 +700,44 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .qty-btn {
-  width: 34px;
-  height: 34px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 0;
-  background: var(--paper);
-  font-size: 1.05rem;
+  background: var(--surface);
+  font-size: 1.15rem;
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.12s ease, transform 0.08s ease;
 }
 
 .qty-btn:hover {
   background: var(--line);
 }
 
+.qty-btn:active {
+  transform: scale(0.93);
+}
+
 .qty-input {
   width: 48px;
+  min-height: var(--tap-min);
   border: 0;
   background: transparent;
   text-align: center;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-variant-numeric: tabular-nums;
 }
 
 .qty-unit {
   font-size: 0.82rem;
   color: var(--ink-muted);
-  padding-right: 8px;
+  padding-inline-end: 10px;
 }
 
 .remove-btn {
@@ -664,9 +745,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: transparent;
   color: var(--ink-soft);
   padding: 6px 10px;
-  font-size: 0.86rem;
-  border-radius: 6px;
-  min-height: 34px;
+  font-size: 0.92rem;
+  border-radius: 8px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .remove-btn:hover {
@@ -683,7 +769,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: var(--paper-alt);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  padding: 8px 10px;
+  padding: 4px 8px 4px 12px;
   font-size: 0.82rem;
   color: var(--ink-muted);
 }
@@ -700,9 +786,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: transparent;
   color: var(--accent);
   font-weight: 600;
-  font-size: 0.84rem;
-  padding: 4px 6px;
+  font-size: 0.85rem;
+  padding: 6px 10px;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
   white-space: nowrap;
+}
+
+.link-btn:hover {
+  background: var(--accent-soft);
 }
 
 /* Mobile Quick-Pick Zone */
@@ -738,17 +833,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .chip-btn {
   flex: 0 0 auto;
   border: 1px solid var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 7px 12px;
+  padding: 8px 14px;
   font-size: 0.85rem;
-  min-height: 38px;
+  min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: transform 0.08s ease, background 0.15s ease;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--spine);
 }
 
 .chip-btn:active {
@@ -771,12 +870,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .sub-btn {
   border: 1px dashed var(--line-strong);
-  background: var(--paper);
+  background: var(--surface);
   color: var(--ink);
   border-radius: var(--radius-sm);
-  padding: 7px 12px;
+  padding: 8px 14px;
   font-size: 0.86rem;
-  min-height: 38px;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .danger-link {
@@ -784,9 +886,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: transparent;
   color: var(--ink-muted);
   font-size: 0.84rem;
-  padding: 6px 8px;
-  min-height: 36px;
+  padding: 6px 10px;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .danger-link:hover {
@@ -797,27 +903,38 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 /* Perforated Tear Line & Bottom Bar */
 .tear-line {
   position: relative;
-  height: 18px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--paper);
+  background: var(--surface);
 }
 
 .tear-line::before {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 12px;
+  right: 12px;
   top: 50%;
   border-top: 2px dashed var(--line-strong);
 }
 
+.tear-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 0 50%, var(--bg) 8px, transparent 8.5px),
+    radial-gradient(circle at 100% 50%, var(--bg) 8px, transparent 8.5px);
+}
+
 .tear-scissors {
   position: relative;
-  background: var(--paper);
+  z-index: 1;
+  background: var(--surface);
   padding: 0 8px;
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--ink-soft);
 }
 
@@ -907,14 +1024,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   width: 100%;
 }
 
-/* Toast */
+/* Toast (fixed overlay, 1.8s smooth fade-out, zero layout shift) */
 .toast {
   position: fixed;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
+  transform: translate(-50%, 8px);
   background: var(--ink);
-  color: var(--paper);
+  color: var(--surface);
   padding: 10px 16px;
   border-radius: 999px;
   font-size: 0.88rem;
@@ -924,16 +1041,59 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   z-index: 60;
   max-width: calc(100vw - 24px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.toast.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
 }
 
 .toast-undo {
   border: 0;
-  background: rgba(255, 255, 255, 0.18);
-  color: var(--paper);
+  background: rgba(255, 255, 255, 0.2);
+  color: var(--surface);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 5px 12px;
+  min-height: 32px;
   font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* Global Error Escape Hatch */
+.error-banner {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(39, 38, 35, 0.22);
+  padding: 14px 16px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.error-banner-text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.error-banner-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 /* Modals / Sheets */
@@ -959,12 +1119,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   width: 100%;
   max-width: 560px;
   max-height: 90dvh;
-  background: var(--paper);
+  background: var(--surface);
   border-radius: 16px 16px 0 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  animation: sheet-in 0.18s ease-out;
+}
+
+@keyframes sheet-in {
+  from { opacity: 0.7; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 639px) {
+  .modal-sheet::before {
+    content: "";
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line-strong);
+    margin: 8px auto 0;
+    flex-shrink: 0;
+  }
 }
 
 @media (min-width: 640px) {
@@ -1113,12 +1292,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   font-size: 1.15rem;
   font-weight: 700;
   margin: 0 0 4px;
+  overflow-wrap: anywhere;
 }
 
 .slip-doc-contact {
   font-size: 0.82rem;
   color: var(--ink-muted);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .slip-stamp {
@@ -1169,6 +1350,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   padding: 8px 4px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
 .slip-doc-table .num {
@@ -1209,6 +1391,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-wrap: anywhere;
 }
 
 .slip-doc-bank {
@@ -1363,12 +1546,17 @@ dialog p {
 }
 
 dialog #close {
-  width: 34px;
-  height: 34px;
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  width: var(--tap-min);
+  height: var(--tap-min);
   border-radius: 50%;
   border: 1px solid var(--line-strong);
   background: var(--paper-alt);
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .help-section {
@@ -1380,7 +1568,8 @@ dialog #close {
 .pref-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-height: var(--tap-min);
   font-size: 0.92rem;
   font-weight: 600;
   margin-top: 6px;
@@ -1397,23 +1586,25 @@ dialog #close {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: var(--tap-min);
   font-size: 0.85rem;
   background: var(--paper-alt);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  padding: 5px 11px;
+  padding: 6px 13px;
 }
 
 #update, #offline {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: var(--tap-min);
   border: 1px solid var(--line-strong);
   background: var(--paper-alt);
   color: var(--ink);
   text-decoration: none;
   border-radius: var(--radius-sm);
-  padding: 8px 12px;
+  padding: 8px 14px;
   font-size: 0.88rem;
   margin-top: 6px;
 }
@@ -1456,6 +1647,27 @@ dialog #close {
   font-size: 0.84rem;
 }
 
+#pastVersions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-min);
+  padding: 0 8px;
+}
+
+#versions :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 dialog footer {
   margin-top: 16px;
   padding-top: 12px;
@@ -1477,7 +1689,7 @@ dialog footer a {
   body {
     background: #ffffff !important;
   }
-  .app-shell, .toast, dialog,
+  .app-shell, .toast, .error-banner, dialog,
   #presetModal, #itemFormModal, #profileModal, #historyModal,
   .modal-bar, .delivery-actions {
     display: none !important;
@@ -1514,15 +1726,24 @@ dialog footer a {
         <strong id="appTitle">報價請款單</strong>
         <span class="version-wrap" dir="ltr"><small id="version"></small> <small class="byline">by TaiOne</small></span>
       </div>
+      <div class="topbar-quick">
+        <button id="shareAppBtn" type="button" class="icon-btn" aria-label="Share">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+        </button>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
       <div class="topbar-actions">
         <button id="openHistory" type="button" class="ghost-btn">
           <span id="labelHistory">底稿</span><span id="historyBadge" class="badge" hidden>0</span>
         </button>
         <button id="openProfile" type="button" class="ghost-btn">
-          <span id="labelProfile">我的資料</span><span id="profileDot" class="dot" hidden></span>
+          <span id="labelProfile">我的資料</span><span id="profileDot" class="dot" aria-hidden="true" hidden></span>
         </button>
         <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
@@ -1617,10 +1838,19 @@ dialog footer a {
     </main>
   </div>
 
-  <!-- Toast notification with optional undo -->
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <!-- Toast notification with optional undo (fixed overlay, never shifts layout) -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true">
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden>復原</button>
+  </div>
+
+  <!-- Global Error Recovery Escape Hatch -->
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <p id="errorBannerText" class="error-banner-text"></p>
+    <div class="error-banner-actions">
+      <button id="errorResetBtn" type="button" class="secondary-btn"></button>
+      <button id="errorReloadBtn" type="button" class="primary-btn"></button>
+    </div>
   </div>
 
   <!-- Modal: Tear-off Delivery Preview -->
@@ -1834,7 +2064,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1868,7 +2098,14 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "shareApp": "Share",
+    "shareText": "Quick Quote — a clean offline quote and invoice pad.",
+    "linkCopied": "Link copied",
+    "errorNotice": "Something went wrong. Your saved data is safe on this device.",
+    "reloadApp": "Reload",
+    "resetApp": "Reset settings",
+    "resetConfirm": "Clear saved settings and reload? Export a backup first if you need your history."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1898,7 +2135,14 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "shareApp": "分享",
+    "shareText": "報價請款單 — 免帳號、離線可用的極簡報價與請款工具。",
+    "linkCopied": "已複製連結",
+    "errorNotice": "發生未預期的錯誤，你的資料仍保存在此裝置本機。",
+    "reloadApp": "重新載入",
+    "resetApp": "重設設定",
+    "resetConfirm": "確定要清除本機設定與資料並重新載入嗎？如需保留底稿請先備份。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1928,7 +2172,14 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "shareApp": "分享",
+    "shareText": "报价请款单 — 免账号、离线可用的极简报价与请款工具。",
+    "linkCopied": "已复制链接",
+    "errorNotice": "发生意外错误，你的数据仍保存在此设备本地。",
+    "reloadApp": "重新加载",
+    "resetApp": "重置设置",
+    "resetConfirm": "确定要清除本地设置与数据并重新加载吗？如需保留底稿请先备份。"
   },
   "ja": {
     "name": "日本語",
@@ -1958,7 +2209,14 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "shareApp": "共有",
+    "shareText": "かんたん見積書 — オフラインで使えるシンプルな見積・請求メモ。",
+    "linkCopied": "リンクをコピーしました",
+    "errorNotice": "予期しないエラーが発生しました。保存データはこの端末に残っています。",
+    "reloadApp": "再読み込み",
+    "resetApp": "設定をリセット",
+    "resetConfirm": "保存された設定とデータを消去して再読み込みしますか？"
   },
   "ko": {
     "name": "한국어",
@@ -1988,7 +2246,14 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "shareApp": "공유",
+    "shareText": "간편 견적서 — 오프라인에서 바로 쓰는 심플 견적·청구 메모.",
+    "linkCopied": "링크를 복사했습니다",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 저장된 데이터는 이 기기에 안전합니다.",
+    "reloadApp": "새로고침",
+    "resetApp": "설정 초기화",
+    "resetConfirm": "저장된 설정과 데이터를 지우고 새로고침할까요?"
   },
   "es": {
     "name": "Español",
@@ -2018,7 +2283,14 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "shareApp": "Compartir",
+    "shareText": "Presupuesto Rápido — bloc sin conexión para presupuestos y facturas.",
+    "linkCopied": "Enlace copiado",
+    "errorNotice": "Ocurrió un error inesperado. Tus datos siguen guardados en este dispositivo.",
+    "reloadApp": "Recargar",
+    "resetApp": "Restablecer ajustes",
+    "resetConfirm": "¿Borrar los ajustes y datos guardados y recargar?"
   },
   "pt": {
     "name": "Português",
@@ -2048,7 +2320,14 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "shareApp": "Compartilhar",
+    "shareText": "Orçamento Rápido — bloco offline simples para orçamentos e cobranças.",
+    "linkCopied": "Link copiado",
+    "errorNotice": "Ocorreu um erro inesperado. Seus dados continuam salvos neste dispositivo.",
+    "reloadApp": "Recarregar",
+    "resetApp": "Redefinir ajustes",
+    "resetConfirm": "Limpar os ajustes e dados salvos e recarregar?"
   },
   "fr": {
     "name": "Français",
@@ -2078,7 +2357,14 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "shareApp": "Partager",
+    "shareText": "Devis Rapide — bloc hors ligne simple pour devis et factures.",
+    "linkCopied": "Lien copié",
+    "errorNotice": "Une erreur est survenue. Vos données restent enregistrées sur cet appareil.",
+    "reloadApp": "Recharger",
+    "resetApp": "Réinitialiser",
+    "resetConfirm": "Effacer les réglages et données enregistrés puis recharger ?"
   },
   "de": {
     "name": "Deutsch",
@@ -2108,7 +2394,14 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "shareApp": "Teilen",
+    "shareText": "Schnell-Angebot — schlanker Offline-Block für Angebote und Rechnungen.",
+    "linkCopied": "Link kopiert",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Deine Daten bleiben lokal gespeichert.",
+    "reloadApp": "Neu laden",
+    "resetApp": "Zurücksetzen",
+    "resetConfirm": "Gespeicherte Einstellungen und Daten löschen und neu laden?"
   },
   "it": {
     "name": "Italiano",
@@ -2138,7 +2431,14 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "shareApp": "Condividi",
+    "shareText": "Preventivo Rapido — blocco offline semplice per preventivi e fatture.",
+    "linkCopied": "Link copiato",
+    "errorNotice": "Si è verificato un errore imprevisto. I tuoi dati restano salvati sul dispositivo.",
+    "reloadApp": "Ricarica",
+    "resetApp": "Reimposta",
+    "resetConfirm": "Cancellare impostazioni e dati salvati e ricaricare?"
   },
   "ru": {
     "name": "Русский",
@@ -2168,7 +2468,14 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "shareApp": "Поделиться",
+    "shareText": "Быстрая смета — простой офлайн-блокнот для смет и счетов.",
+    "linkCopied": "Ссылка скопирована",
+    "errorNotice": "Произошла непредвиденная ошибка. Ваши данные сохранены на устройстве.",
+    "reloadApp": "Перезагрузить",
+    "resetApp": "Сбросить настройки",
+    "resetConfirm": "Удалить сохранённые настройки и данные и перезагрузить?"
   },
   "tr": {
     "name": "Türkçe",
@@ -2198,7 +2505,14 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "shareApp": "Paylaş",
+    "shareText": "Hızlı Teklif — çevrimdışı çalışan sade teklif ve fatura defteri.",
+    "linkCopied": "Bağlantı kopyalandı",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Verileriniz bu cihazda güvende.",
+    "reloadApp": "Yenile",
+    "resetApp": "Ayarları sıfırla",
+    "resetConfirm": "Kaydedilen ayar ve veriler silinip sayfa yenilensin mi?"
   },
   "ar": {
     "name": "العربية",
@@ -2228,7 +2542,14 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "shareApp": "مشاركة",
+    "shareText": "عرض سعر سريع — دفتر بسيط دون اتصال للعروض والفواتير.",
+    "linkCopied": "تم نسخ الرابط",
+    "errorNotice": "حدث خطأ غير متوقع. بياناتك لا تزال محفوظة على هذا الجهاز.",
+    "reloadApp": "إعادة التحميل",
+    "resetApp": "إعادة ضبط الإعدادات",
+    "resetConfirm": "هل تريد مسح الإعدادات والبيانات المحفوظة وإعادة التحميل؟"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2258,7 +2579,14 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "shareApp": "साझा करें",
+    "shareText": "त्वरित कोटेशन — ऑफ़लाइन कोटेशन और चालान पैड।",
+    "linkCopied": "लिंक कॉपी हो गया",
+    "errorNotice": "कुछ गलत हुआ। आपका सहेजा गया डेटा इस डिवाइस पर सुरक्षित है।",
+    "reloadApp": "पुनः लोड करें",
+    "resetApp": "सेटिंग्स रीसेट करें",
+    "resetConfirm": "क्या सहेजी गई सेटिंग्स और डेटा साफ़ करके पुनः लोड करें?"
   },
   "bn": {
     "name": "বাংলা",
@@ -2288,7 +2616,14 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "shareApp": "শেয়ার করুন",
+    "shareText": "দ্রুত কোটেশন — অফলাইনে ব্যবহারযোগ্য সহজ কোটেশন ও ইনভয়েস প্যাড।",
+    "linkCopied": "লিঙ্ক কপি হয়েছে",
+    "errorNotice": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনার ডেটা এই ডিভাইসে সুরক্ষিত আছে।",
+    "reloadApp": "পুনরায় লোড",
+    "resetApp": "সেটিংস রিসেট",
+    "resetConfirm": "সংরক্ষিত সেটিংস ও ডেটা মুছে পুনরায় লোড করবেন?"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2318,7 +2653,14 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "shareApp": "Bagikan",
+    "shareText": "Penawaran Cepat — buku penawaran dan tagihan luring yang ringkas.",
+    "linkCopied": "Tautan disalin",
+    "errorNotice": "Terjadi kesalahan. Data tersimpan tetap aman di perangkat ini.",
+    "reloadApp": "Muat ulang",
+    "resetApp": "Atur ulang",
+    "resetConfirm": "Hapus pengaturan dan data tersimpan lalu muat ulang?"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2348,7 +2690,14 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "shareApp": "Chia sẻ",
+    "shareText": "Báo giá nhanh — sổ báo giá và hóa đơn ngoại tuyến gọn nhẹ.",
+    "linkCopied": "Đã sao chép liên kết",
+    "errorNotice": "Đã xảy ra lỗi không mong muốn. Dữ liệu vẫn được lưu trên thiết bị này.",
+    "reloadApp": "Tải lại",
+    "resetApp": "Đặt lại cài đặt",
+    "resetConfirm": "Xóa cài đặt và dữ liệu đã lưu rồi tải lại?"
   },
   "th": {
     "name": "ไทย",
@@ -2378,7 +2727,14 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "shareApp": "แชร์",
+    "shareText": "ใบเสนอราคาด่วน — สมุดใบเสนอราคาและใบแจ้งหนี้ออฟไลน์",
+    "linkCopied": "คัดลอกลิงก์แล้ว",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด ข้อมูลของคุณยังอยู่บนอุปกรณ์นี้",
+    "reloadApp": "โหลดใหม่",
+    "resetApp": "รีเซ็ตการตั้งค่า",
+    "resetConfirm": "ล้างการตั้งค่าและข้อมูลที่บันทึกไว้แล้วโหลดใหม่หรือไม่?"
   }
 };
 
@@ -2406,8 +2762,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 const el = id => document.getElementById(id);
 const langStorageKey = 'quick-quote.language';
 const stateStorageKey = 'quick-quote.state';
+const STATE_SCHEMA_VERSION = 2;
+const SHARE_URL = 'https://peterkuo.github.io/quick-quote/';
 const language = el('language');
 const helpDialog = document.querySelector('dialog');
+let lastFocusedBeforeModal = null;
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
@@ -2485,7 +2844,16 @@ const UI_COPY = {
     confirmDeleteHistory: '確定要刪除這筆底稿嗎？',
     confirmDeletePreset: '確定要刪除這個常用項目嗎？',
     defaultUnit: '式',
-    defaultBiz: '報價／請款單'
+    defaultBiz: '報價／請款單',
+    helpPrefsTitle: '偏好設定',
+    helpTaxLabel: '啟用 5% 營業稅計算',
+    helpTaxExcl: '外加 5%（未稅）',
+    helpTaxIncl: '內含 5%（含稅）',
+    helpUsageTitle: '使用方式',
+    helpUsageP1: '先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。',
+    helpUsageP2: '點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。',
+    helpUsageP3: '按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。',
+    helpMultiInstall: '提示：在 iPhone／iPad 上透過 Safari 多次「加入主畫面」，可為不同身分（如個人接案與公司行號）各自獨立保存資料；Android 同瀏覽器設定檔通常共用資料。'
   },
   en: {
     appTitle: 'Quick Quote',
@@ -2555,7 +2923,16 @@ const UI_COPY = {
     confirmDeleteHistory: 'Delete this saved slip?',
     confirmDeletePreset: 'Delete this saved item?',
     defaultUnit: 'ea',
-    defaultBiz: 'Quote / Invoice'
+    defaultBiz: 'Quote / Invoice',
+    helpPrefsTitle: 'Preferences',
+    helpTaxLabel: 'Enable 5% tax calculation',
+    helpTaxExcl: 'Add 5% (tax excluded)',
+    helpTaxIncl: 'Incl. 5% (tax included)',
+    helpUsageTitle: 'How to use',
+    helpUsageP1: 'Open <strong>My Info</strong> to add your contact and payment details. Everything stays privately on this device.',
+    helpUsageP2: 'Tap <strong>Saved Items</strong> or add a one-off item, adjust quantities, then tap <strong>Preview & Tear</strong> to share a PNG card or print to PDF.',
+    helpUsageP3: 'Tap <strong>Save & New</strong> to archive a slip. Open <strong>History</strong> to convert any quote into an invoice in one tap, or export a JSON backup.',
+    helpMultiInstall: 'Tip: On iPhone/iPad, adding multiple copies from Safari isolates each icon’s storage (e.g. personal vs. business). On Android, shortcuts in the same Chrome profile usually share data.'
   }
 };
 
@@ -2614,6 +2991,7 @@ function createInitialState() {
   const date = todayStr();
   const seq = {};
   return {
+    schemaVersion: STATE_SCHEMA_VERSION,
     profile: {
       businessName: '',
       phone: '',
@@ -2641,23 +3019,126 @@ function createInitialState() {
   };
 }
 
+function sanitizeAmount(val, fallback = 0) {
+  const n = Number(val);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : fallback;
+}
+
+function sanitizeLineItem(it, fallbackUnit) {
+  if (!it || typeof it !== 'object') return null;
+  const name = typeof it.name === 'string' ? it.name.trim() : '';
+  if (!name) return null;
+  return {
+    id: typeof it.id === 'string' && it.id ? it.id : uid(),
+    presetId: typeof it.presetId === 'string' ? it.presetId : undefined,
+    name,
+    unit: typeof it.unit === 'string' && it.unit.trim() ? it.unit.trim() : fallbackUnit,
+    price: sanitizeAmount(it.price, 0),
+    qty: Math.max(1, sanitizeAmount(it.qty, 1))
+  };
+}
+
+function sanitizePreset(p, fallbackUnit) {
+  if (!p || typeof p !== 'object') return null;
+  const name = typeof p.name === 'string' ? p.name.trim() : '';
+  if (!name) return null;
+  return {
+    id: typeof p.id === 'string' && p.id ? p.id : uid(),
+    name,
+    unit: typeof p.unit === 'string' && p.unit.trim() ? p.unit.trim() : fallbackUnit,
+    price: sanitizeAmount(p.price, 0),
+    useCount: sanitizeAmount(p.useCount, 0)
+  };
+}
+
+function sanitizeHistorySlip(slip, fallbackUnit) {
+  if (!slip || typeof slip !== 'object') return null;
+  const items = Array.isArray(slip.items)
+    ? slip.items.map(it => sanitizeLineItem(it, fallbackUnit)).filter(Boolean)
+    : [];
+  const type = slip.type === 'invoice' ? 'invoice' : 'quote';
+  const date = typeof slip.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(slip.date) ? slip.date : todayStr();
+  const taxEnabled = Boolean(slip.taxEnabled);
+  const taxMode = slip.taxMode === 'included' ? 'included' : 'excluded';
+  const computed = calcTotals(items, taxEnabled, taxMode);
+  return {
+    id: typeof slip.id === 'string' && slip.id ? slip.id : uid(),
+    type,
+    number: typeof slip.number === 'string' && slip.number ? slip.number : makeSlipNumber(type, date, {}),
+    date,
+    customer: typeof slip.customer === 'string' ? slip.customer : '',
+    note: typeof slip.note === 'string' ? slip.note : '',
+    items,
+    taxEnabled,
+    taxMode,
+    subtotal: Number.isFinite(Number(slip.subtotal)) ? Math.round(Number(slip.subtotal)) : computed.subtotal,
+    tax: Number.isFinite(Number(slip.tax)) ? Math.round(Number(slip.tax)) : computed.tax,
+    total: Number.isFinite(Number(slip.total)) ? Math.round(Number(slip.total)) : computed.total,
+    profile: slip.profile && typeof slip.profile === 'object' ? { ...slip.profile } : undefined,
+    createdAt: typeof slip.createdAt === 'string' ? slip.createdAt : new Date().toISOString()
+  };
+}
+
+function normalizeState(parsed) {
+  const base = createInitialState();
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return base;
+  const fallbackUnit = ui().defaultUnit;
+  const rawProfile = parsed.profile && typeof parsed.profile === 'object' && !Array.isArray(parsed.profile) ? parsed.profile : {};
+  const rawPrefs = parsed.prefs && typeof parsed.prefs === 'object' && !Array.isArray(parsed.prefs) ? parsed.prefs : {};
+  const rawDraft = parsed.draft && typeof parsed.draft === 'object' && !Array.isArray(parsed.draft) ? parsed.draft : {};
+  const rawSeq = parsed.seq && typeof parsed.seq === 'object' && !Array.isArray(parsed.seq) ? parsed.seq : {};
+  const seq = {};
+  for (const [k, v] of Object.entries(rawSeq)) {
+    if (Number.isFinite(Number(v)) && Number(v) >= 0) seq[k] = Math.round(Number(v));
+  }
+  const type = rawDraft.type === 'invoice' ? 'invoice' : 'quote';
+  const date = typeof rawDraft.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawDraft.date) ? rawDraft.date : todayStr();
+  const rawPresets = Array.isArray(parsed.presets)
+    ? parsed.presets.map(p => sanitizePreset(p, fallbackUnit)).filter(Boolean)
+    : base.presets;
+  const presets = Array.isArray(parsed.presets) && parsed.presets.length > 0 && rawPresets.length === 0
+    ? base.presets
+    : rawPresets;
+  const draftItems = Array.isArray(rawDraft.items)
+    ? rawDraft.items.map(it => sanitizeLineItem(it, fallbackUnit)).filter(Boolean)
+    : [];
+  const history = Array.isArray(parsed.history)
+    ? parsed.history.map(s => sanitizeHistorySlip(s, fallbackUnit)).filter(Boolean)
+    : [];
+  return {
+    schemaVersion: STATE_SCHEMA_VERSION,
+    profile: {
+      businessName: typeof rawProfile.businessName === 'string' ? rawProfile.businessName : '',
+      phone: typeof rawProfile.phone === 'string' ? rawProfile.phone : '',
+      lineId: typeof rawProfile.lineId === 'string' ? rawProfile.lineId : '',
+      bankCode: typeof rawProfile.bankCode === 'string' ? rawProfile.bankCode : '',
+      bankName: typeof rawProfile.bankName === 'string' ? rawProfile.bankName : '',
+      bankAccount: typeof rawProfile.bankAccount === 'string' ? rawProfile.bankAccount : '',
+      defaultNote: typeof rawProfile.defaultNote === 'string' ? rawProfile.defaultNote : ''
+    },
+    prefs: {
+      taxEnabled: Boolean(rawPrefs.taxEnabled),
+      taxMode: rawPrefs.taxMode === 'included' ? 'included' : 'excluded'
+    },
+    presets,
+    draft: {
+      type,
+      number: typeof rawDraft.number === 'string' && rawDraft.number ? rawDraft.number : makeSlipNumber(type, date, seq),
+      date,
+      customer: typeof rawDraft.customer === 'string' ? rawDraft.customer : '',
+      note: typeof rawDraft.note === 'string' ? rawDraft.note : '',
+      items: draftItems
+    },
+    history,
+    seq
+  };
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(stateStorageKey);
     if (!raw) return createInitialState();
-    const parsed = JSON.parse(raw);
-    const base = createInitialState();
-    const merged = {
-      profile: { ...base.profile, ...(parsed.profile || {}) },
-      prefs: { ...base.prefs, ...(parsed.prefs || {}) },
-      presets: Array.isArray(parsed.presets) ? parsed.presets : base.presets,
-      draft: { ...base.draft, ...(parsed.draft || {}), items: Array.isArray(parsed.draft?.items) ? parsed.draft.items : [] },
-      history: Array.isArray(parsed.history) ? parsed.history : [],
-      seq: parsed.seq && typeof parsed.seq === 'object' ? parsed.seq : {}
-    };
-    if (!merged.draft.date) merged.draft.date = todayStr();
-    if (!merged.draft.number) merged.draft.number = makeSlipNumber(merged.draft.type, merged.draft.date, merged.seq);
-    return merged;
+    return normalizeState(JSON.parse(raw));
   } catch {
     return createInitialState();
   }
@@ -2701,20 +3182,70 @@ function showToast(text, onUndo = null) {
   } else {
     btn.hidden = true;
   }
-  toast.hidden = false;
+  toast.setAttribute('aria-hidden', 'false');
+  toast.classList.add('is-open');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
+    toast.classList.remove('is-open');
+    toast.setAttribute('aria-hidden', 'true');
     undoHandler = null;
-  }, onUndo ? 5000 : 2400);
+  }, onUndo ? 5000 : 1800);
 }
 
 el('toastUndo').onclick = () => {
   if (undoHandler) undoHandler();
-  el('toast').hidden = true;
+  const toast = el('toast');
+  toast.classList.remove('is-open');
+  toast.setAttribute('aria-hidden', 'true');
   clearTimeout(toastTimer);
   undoHandler = null;
 };
+
+async function copyTextFallback(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return Boolean(ok);
+  } catch {
+    return false;
+  }
+}
+
+async function shareAppLink() {
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  const title = LOCAL_TITLES[code] || ui().appTitle;
+  const shareText = t.shareText || title;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, text: shareText, url: SHARE_URL });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const copied = await copyTextFallback(SHARE_URL);
+  if (copied) {
+    showToast(t.linkCopied || 'Link copied');
+  } else {
+    showToast(SHARE_URL);
+  }
+}
 
 // Rendering
 function renderAll() {
@@ -2988,12 +3519,29 @@ function switchSlipType(nextType) {
 }
 
 // Modal helpers
+const MODAL_IDS = ['previewModal', 'presetModal', 'itemFormModal', 'profileModal', 'historyModal'];
+
+function anyModalOpen() {
+  return MODAL_IDS.some(id => !el(id).hidden);
+}
+
 function openModal(id) {
+  if (!anyModalOpen() && document.activeElement instanceof HTMLElement) {
+    lastFocusedBeforeModal = document.activeElement;
+  }
   el(id).hidden = false;
+  document.body.style.overflow = 'hidden';
 }
 
 function closeModal(id) {
   el(id).hidden = true;
+  if (!anyModalOpen()) {
+    document.body.style.overflow = '';
+    if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected) {
+      lastFocusedBeforeModal.focus({ preventScroll: true });
+    }
+    lastFocusedBeforeModal = null;
+  }
 }
 
 // Item Form (Add/Edit Preset, Add One-Off, Edit Slip Item)
@@ -3203,7 +3751,7 @@ function renderPrintableSlip(slip) {
       </div>
       <div class="slip-doc-meta">
         <span>${t.slipNoLabel}：<strong class="mono-text">${escapeHtml(slip.number)}</strong></span>
-        <span>${t.dateLabel}：<strong class="mono-text">${escapeHtml(slip.date.replaceAll('-', '/'))}</strong></span>
+        <span>${t.dateLabel}：<strong class="mono-text">${escapeHtml(String(slip.date || '').replaceAll('-', '/'))}</strong></span>
         ${slip.customer ? `<span>${t.customer}：<strong>${escapeHtml(slip.customer)}</strong></span>` : ''}
       </div>
       <table class="slip-doc-table">
@@ -3333,20 +3881,6 @@ function renderSlipToPngBlob(slip) {
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, W - 2, H - 2);
 
-  // Header: Business & Stamp
-  const biz = p.businessName || t.defaultBiz;
-  ctx.fillStyle = '#272623';
-  ctx.font = `700 34px ${fontBase}`;
-  ctx.textBaseline = 'top';
-  ctx.fillText(biz, padX, 46);
-
-  const contact = [p.phone, p.lineId ? 'LINE: ' + p.lineId : ''].filter(Boolean).join('  ·  ');
-  if (contact) {
-    ctx.fillStyle = '#6e695f';
-    ctx.font = `400 21px ${fontBase}`;
-    ctx.fillText(contact, padX, 92);
-  }
-
   // Stamp box
   const stampText = isInv ? t.invoiceStamp : t.quoteStamp;
   ctx.font = `700 26px ${fontBase}`;
@@ -3361,6 +3895,21 @@ function renderSlipToPngBlob(slip) {
   ctx.fillText(stampText, stampX + stampW / 2, stampY + 12);
   ctx.textAlign = 'left';
 
+  // Header text bounded away from stamp box
+  const headerMaxW = Math.max(200, stampX - padX - 24);
+  const biz = p.businessName || t.defaultBiz;
+  ctx.fillStyle = '#272623';
+  ctx.font = `700 34px ${fontBase}`;
+  ctx.textBaseline = 'top';
+  ctx.fillText(biz, padX, 46, headerMaxW);
+
+  const contact = [p.phone, p.lineId ? 'LINE: ' + p.lineId : ''].filter(Boolean).join('  ·  ');
+  if (contact) {
+    ctx.fillStyle = '#666057';
+    ctx.font = `400 21px ${fontBase}`;
+    ctx.fillText(contact, padX, 92, headerMaxW);
+  }
+
   // Meta band
   let y = 142;
   ctx.strokeStyle = '#e2dcd0';
@@ -3373,11 +3922,11 @@ function renderSlipToPngBlob(slip) {
   y += 16;
   ctx.fillStyle = '#272623';
   ctx.font = `500 21px ${fontBase}`;
-  const metaLeft = `${t.slipNoLabel}：${slip.number}    ${t.dateLabel}：${slip.date.replaceAll('-', '/')}`;
-  ctx.fillText(metaLeft, padX, y);
+  const metaLeft = `${t.slipNoLabel}：${slip.number}    ${t.dateLabel}：${String(slip.date || '').replaceAll('-', '/')}`;
+  ctx.fillText(metaLeft, padX, y, innerW * 0.62);
   if (slip.customer) {
     ctx.textAlign = 'right';
-    ctx.fillText(`${t.customer}：${slip.customer}`, W - padX, y);
+    ctx.fillText(`${t.customer}：${slip.customer}`, W - padX, y, innerW * 0.36);
     ctx.textAlign = 'left';
   }
 
@@ -3649,18 +4198,11 @@ function importBackupFile(file) {
     try {
       const parsed = JSON.parse(String(reader.result || ''));
       const data = parsed?.app === 'quick-quote' && parsed.data ? parsed.data : parsed;
-      if (!data || !Array.isArray(data.presets) || !Array.isArray(data.history)) {
+      if (!data || typeof data !== 'object' || Array.isArray(data) ||
+          !Array.isArray(data.presets) || !Array.isArray(data.history)) {
         throw new Error('bad format');
       }
-      const base = createInitialState();
-      state = {
-        profile: { ...base.profile, ...(data.profile || {}) },
-        prefs: { ...base.prefs, ...(data.prefs || {}) },
-        presets: data.presets,
-        draft: data.draft ? { ...base.draft, ...data.draft } : base.draft,
-        history: data.history,
-        seq: data.seq && typeof data.seq === 'object' ? data.seq : {}
-      };
+      state = normalizeState(data);
       renderAll();
       renderHistoryModal();
       showToast(ui().backupImportedToast);
@@ -3683,6 +4225,11 @@ function translate() {
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
   for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  el('shareAppBtn').setAttribute('aria-label', t.shareApp);
+  el('shareAppBtn').setAttribute('title', t.shareApp);
+  el('errorBannerText').textContent = t.errorNotice;
+  el('errorReloadBtn').textContent = t.reloadApp;
+  el('errorResetBtn').textContent = t.resetApp;
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
 
   // App UI labels
@@ -3714,6 +4261,15 @@ function translate() {
   el('shareImageBtn').textContent = u.shareImage;
   el('printPdfBtn').textContent = u.printPdf;
   el('emptyHistoryText').textContent = u.emptyHistory;
+  el('helpPrefsTitle').textContent = u.helpPrefsTitle;
+  el('labelPrefTax').textContent = u.helpTaxLabel;
+  el('labelTaxExcl').textContent = u.helpTaxExcl;
+  el('labelTaxIncl').textContent = u.helpTaxIncl;
+  el('helpUsageTitle').textContent = u.helpUsageTitle;
+  el('helpUsageP1').innerHTML = u.helpUsageP1;
+  el('helpUsageP2').innerHTML = u.helpUsageP2;
+  el('helpUsageP3').innerHTML = u.helpUsageP3;
+  if (el('helpMultiInstall')) el('helpMultiInstall').textContent = u.helpMultiInstall;
 
   renderAll();
 }
@@ -3735,6 +4291,46 @@ language.onchange = () => {
 
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => helpDialog.showModal();
+el('shareAppBtn').onclick = shareAppLink;
+
+// Global error escape hatch
+function showErrorEscapeHatch() {
+  const banner = el('errorBanner');
+  if (!banner) return;
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  el('errorBannerText').textContent = t.errorNotice;
+  el('errorReloadBtn').textContent = t.reloadApp;
+  el('errorResetBtn').textContent = t.resetApp;
+  banner.hidden = false;
+}
+
+function reloadPage() {
+  const fn = location['reload'];
+  if (typeof fn === 'function') fn.call(location);
+  else location.assign(location.href);
+}
+
+el('errorReloadBtn').onclick = reloadPage;
+el('errorResetBtn').onclick = () => {
+  const code = currentLangCode();
+  const t = messages[code] || messages.en;
+  if (!confirm(t.resetConfirm)) return;
+  try { localStorage.removeItem(stateStorageKey); } catch {}
+  try { localStorage.removeItem(langStorageKey); } catch {}
+  reloadPage();
+};
+
+window.addEventListener('error', event => {
+  if (event && event.message && /ResizeObserver loop/i.test(event.message)) return;
+  showErrorEscapeHatch();
+});
+
+window.addEventListener('unhandledrejection', event => {
+  const reason = event && event.reason;
+  if (reason && reason.name === 'AbortError') return;
+  showErrorEscapeHatch();
+});
 
 el('typeQuote').onclick = () => switchSlipType('quote');
 el('typeInvoice').onclick = () => switchSlipType('invoice');
@@ -3805,8 +4401,8 @@ for (const radio of document.querySelectorAll('input[name="taxMode"]')) {
   };
 }
 
-// Backdrop & Escape close
-for (const modalId of ['previewModal', 'presetModal', 'itemFormModal', 'profileModal', 'historyModal']) {
+// Backdrop, Escape & ? shortcut
+for (const modalId of MODAL_IDS) {
   const backdrop = el(modalId);
   backdrop.addEventListener('click', e => {
     if (e.target === backdrop) closeModal(modalId);
@@ -3814,11 +4410,22 @@ for (const modalId of ['previewModal', 'presetModal', 'itemFormModal', 'profileM
 }
 
 document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  for (const modalId of ['itemFormModal', 'previewModal', 'presetModal', 'profileModal', 'historyModal']) {
-    if (!el(modalId).hidden) {
-      closeModal(modalId);
-      break;
+  if (e.key === 'Escape') {
+    if (helpDialog?.open) return;
+    for (const modalId of ['itemFormModal', 'previewModal', 'presetModal', 'profileModal', 'historyModal']) {
+      if (!el(modalId).hidden) {
+        closeModal(modalId);
+        break;
+      }
+    }
+    return;
+  }
+  if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    if (!helpDialog.open) {
+      e.preventDefault();
+      helpDialog.showModal();
     }
   }
 });
