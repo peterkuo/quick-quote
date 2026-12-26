@@ -19,7 +19,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --tap-min: 44px;
-  --top-gap: 44px;
+  --top-gap: 14px;
   --shadow: 0 2px 12px rgba(39, 38, 35, 0.06), 0 1px 2px rgba(39, 38, 35, 0.05);
 }
 
@@ -85,7 +85,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 @media (max-height: 660px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 10px; }
 }
 
 @media (min-width: 840px) {
@@ -96,41 +96,43 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   }
 }
 
-/* Topbar */
+/* Topbar (compact single row on mobile & desktop) */
 .topbar {
   width: 100%;
   max-width: 1120px;
-  margin: 0 auto 14px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "brand quick"
-    "actions actions";
+  margin: 0 auto 12px;
+  display: flex;
   align-items: center;
-  gap: 8px 10px;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .brand {
-  grid-area: brand;
   display: flex;
-  align-items: baseline;
-  gap: 7px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
   min-width: 0;
-  flex-wrap: wrap;
+  flex: 1 1 auto;
 }
 
 .brand strong {
-  font-size: 1.08rem;
+  font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.25;
 }
 
 .version-wrap {
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
   white-space: nowrap;
   user-select: text;
+  line-height: 1.2;
 }
 
 .byline {
@@ -138,7 +140,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .topbar-quick {
-  grid-area: quick;
+  order: 3;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -146,12 +148,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 .topbar-actions {
-  grid-area: actions;
+  order: 2;
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 100%;
-  min-width: 0;
+  gap: 5px;
+  flex-shrink: 0;
 }
 
 .ghost-btn {
@@ -160,13 +161,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: var(--surface);
   color: var(--ink);
   border-radius: 999px;
-  padding: 6px 13px;
-  font-size: 0.85rem;
+  padding: 6px 10px;
+  font-size: 0.83rem;
   min-height: var(--tap-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
 }
@@ -203,20 +204,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 
 #language {
-  margin-inline-start: auto;
   border: 1px solid var(--line-strong);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.84rem;
+  background: var(--paper-alt);
+  border-radius: var(--radius-sm);
+  padding: 6px 12px;
+  font-size: 0.88rem;
   min-height: var(--tap-min);
-  max-width: 124px;
+  min-width: 148px;
+  max-width: 100%;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 #language:hover {
-  background: var(--paper-alt);
+  background: var(--surface);
   border-color: var(--spine);
+}
+
+.pref-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 8px;
+  flex-wrap: wrap;
+}
+
+.pref-lang-row label {
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .icon-btn {
@@ -248,23 +263,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 @media (min-width: 720px) {
   .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    margin-bottom: 14px;
     gap: 10px;
   }
-  .topbar-actions {
-    order: 2;
-    margin-inline-start: auto;
-    width: auto;
-    flex-shrink: 0;
+  .brand {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
   }
-  .topbar-quick {
-    order: 3;
+  .brand strong {
+    font-size: 1.08rem;
   }
-  #language {
-    margin-inline-start: 0;
-    max-width: 120px;
+  .version-wrap {
+    font-size: 0.78rem;
+  }
+  .ghost-btn {
+    padding: 6px 13px;
+    font-size: 0.85rem;
   }
 }
 
@@ -635,20 +650,37 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   border: 0;
   background: transparent;
   padding: 4px 0;
-  min-height: 32px;
+  min-height: 36px;
   text-align: start;
   font-weight: 600;
   font-size: 0.96rem;
   color: var(--ink);
   word-break: break-word;
   border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: color 0.15s ease;
+}
+
+.item-edit-hint {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .item-name-btn:hover {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.item-name-btn:hover .item-edit-hint,
+.item-name-btn:focus-visible .item-edit-hint {
+  opacity: 1;
+  color: var(--accent);
 }
 
 .item-unit-price {
@@ -705,6 +737,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .qty-btn:active {
   transform: scale(0.93);
+}
+
+.qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.qty-btn:disabled:hover {
+  background: var(--surface);
 }
 
 .qty-input {
@@ -784,11 +826,27 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   background: var(--accent-soft);
 }
 
-/* Mobile Quick-Pick Zone */
+/* Slip utility row (mobile clear action, kept away from quick-pick & tear CTA) */
+.slip-utility-row {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+
+@media (min-width: 840px) {
+  .slip-utility-row {
+    display: none !important;
+  }
+}
+
+/* Mobile Quick-Pick Tray (separate card below the paper slip) */
 .mobile-quick-zone {
-  padding: 10px 16px 12px;
-  background: var(--paper-alt);
-  border-top: 1px solid var(--line);
+  margin-top: 12px;
+  padding: 12px 14px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1008,11 +1066,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   width: 100%;
 }
 
-/* Toast (fixed overlay, 1.8s smooth fade-out, zero layout shift) */
+/* Toast (Top Layer popover, 1.8s smooth fade-out, zero layout shift) */
 .toast {
   position: fixed;
+  inset: auto;
   left: 50%;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 8px);
   background: var(--ink);
   color: var(--surface);
@@ -1031,7 +1092,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
 }
 
-.toast.is-open {
+.toast.is-open,
+.toast:popover-open.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -1161,6 +1223,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .accent-text {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.accent-text.is-highlighted {
+  background: var(--accent);
+  color: var(--surface);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.post-deliver-bar {
+  padding: 10px 16px;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.post-deliver-text {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  flex: 1 1 180px;
 }
 
 .modal-content {
@@ -1675,7 +1762,7 @@ dialog footer a {
   }
   .app-shell, .toast, .error-banner, dialog,
   #presetModal, #itemFormModal, #profileModal, #historyModal,
-  .modal-bar, .delivery-actions {
+  .modal-bar, .delivery-actions, .post-deliver-bar {
     display: none !important;
   }
   #previewModal {

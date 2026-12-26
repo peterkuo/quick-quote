@@ -49,7 +49,6 @@
         <button id="openProfile" type="button" class="ghost-btn">
           <span id="labelProfile">我的資料</span><span id="profileDot" class="dot" aria-hidden="true" hidden></span>
         </button>
-        <select id="language" aria-label="Language"></select>
       </div>
     </header>
 
@@ -107,17 +106,8 @@
               <div id="senderSummary" class="sender-summary"></div>
               <button id="editSenderInline" type="button" class="link-btn">設定</button>
             </div>
-          </div>
 
-          <!-- Mobile quick-pick zone inside pad column -->
-          <div class="mobile-quick-zone">
-            <div class="quick-head">
-              <span id="labelQuickPresets" class="quick-label">常用項目（點一下加入）</span>
-              <button id="openPresetDrawer" type="button" class="link-btn">全部／管理</button>
-            </div>
-            <div id="quickChips" class="quick-chips"></div>
-            <div class="quick-footer">
-              <button id="mobileAddCustom" type="button" class="sub-btn">+ 臨時項目</button>
+            <div id="slipUtilityRow" class="slip-utility-row" hidden>
               <button id="clearSlip" type="button" class="danger-link">清空單據</button>
             </div>
           </div>
@@ -140,12 +130,24 @@
             </div>
           </div>
         </article>
+
+        <!-- Mobile quick-pick tray outside the paper slip -->
+        <section class="mobile-quick-zone" aria-label="常用項目">
+          <div class="quick-head">
+            <span id="labelQuickPresets" class="quick-label">常用項目（點一下加入）</span>
+            <button id="openPresetDrawer" type="button" class="link-btn">全部／管理</button>
+          </div>
+          <div id="quickChips" class="quick-chips"></div>
+          <div class="quick-footer">
+            <button id="mobileAddCustom" type="button" class="sub-btn full-btn">+ 臨時項目</button>
+          </div>
+        </section>
       </section>
     </main>
   </div>
 
-  <!-- Toast notification with optional undo (fixed overlay, never shifts layout) -->
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true">
+  <!-- Toast notification with optional undo (Top Layer popover, never shifts layout) -->
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-hidden="true">
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden>復原</button>
   </div>
@@ -169,6 +171,10 @@
       </div>
       <div class="preview-scroll">
         <div id="printableSlip" class="printable-slip"></div>
+      </div>
+      <div id="postDeliverBar" class="post-deliver-bar" hidden>
+        <span id="postDeliverText" class="post-deliver-text">已產生圖卡！記得留底，日後才能一鍵轉請款單</span>
+        <button id="postDeliverSaveBtn" type="button" class="primary-btn">✓ 留底並開新單</button>
       </div>
       <div class="delivery-actions">
         <button id="shareImageBtn" type="button" class="primary-btn full-btn">傳送 / 存圖卡 (LINE)</button>
@@ -320,6 +326,10 @@
 
     <section class="help-section">
       <h3 id="helpPrefsTitle">偏好設定</h3>
+      <div class="pref-lang-row">
+        <label for="language" id="labelPrefLanguage">顯示語言</label>
+        <select id="language" aria-label="Language"></select>
+      </div>
       <label class="pref-row">
         <input id="prefTaxEnabled" type="checkbox">
         <span id="labelPrefTax">啟用 5% 營業稅計算</span>
@@ -340,7 +350,7 @@
       <h3 id="helpUsageTitle">使用方式</h3>
       <p id="helpUsageP1">先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。</p>
       <p id="helpUsageP2">點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。</p>
-      <p id="helpUsageP3">按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。</p>
+      <p id="helpUsageP3">按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出備份檔以防更換裝置時遺失。</p>
     </section>
 
     <!-- web:install -->

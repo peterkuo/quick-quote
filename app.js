@@ -15,10 +15,12 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
 
-// Centralized UI copy (Stage A: zh-TW primary + clean en fallback, ready for Stage B 18-lang expansion)
+// Centralized UI copy (zh-TW primary + complete en fallback)
 const UI_COPY = {
   'zh-TW': {
     appTitle: '報價請款單',
+    currency: 'NT$ ',
+    currencyLabel: 'NT$',
     quote: '報價單',
     invoice: '請款單',
     quoteStamp: '報 價 單',
@@ -50,7 +52,11 @@ const UI_COPY = {
     backEdit: '← 返回修改',
     saveAndNew: '留底並開新單',
     shareImage: '傳送 / 存圖卡 (LINE)',
+    downloadImage: '下載圖卡 PNG',
     printPdf: '存成 PDF / 列印',
+    postDeliverImageText: '已產生圖卡！記得留底，日後才能一鍵轉請款單',
+    postDeliverPrintText: '已送出列印！記得留底，日後才能一鍵轉請款單',
+    postDeliverSaveBtn: '✓ 留底並開新單',
     itemCol: '項目',
     qtyCol: '數量',
     unitPriceCol: '單價',
@@ -77,6 +83,40 @@ const UI_COPY = {
     editSlipItemTitle: '編輯單據項目',
     presetSavedToast: '已儲存常用項目',
     presetDeletedToast: '已刪除常用項目',
+    presetModalTitle: '常用項目',
+    modalAddPreset: '+ 新增',
+    labelItemName: '項目名稱',
+    itemNamePh: '例：更換牆面雙插座',
+    labelItemPrice: '單價 (NT$)',
+    itemPricePh: '600',
+    labelItemUnit: '單位',
+    itemUnitPh: '式 / 組 / 次',
+    labelItemQty: '數量',
+    labelSaveAsPreset: '同時存成常用項目',
+    deleteItemFormBtn: '刪除此項目',
+    cancelBtn: '取消',
+    saveBtn: '儲存',
+    profileModalTitle: '我的聯絡與匯款資訊',
+    profilePrivacyNote: '所有資料僅保存在你的裝置本機，不會上傳至任何伺服器。',
+    labelBizName: '店名 / 工作室 / 姓名',
+    bizNamePh: '例：順手水電工作室',
+    labelPhone: '聯絡電話',
+    phonePh: '0912-345-678',
+    labelLineId: 'LINE ID（選填）',
+    lineIdPh: '@handyfix',
+    labelBankCode: '銀行代碼',
+    bankCodePh: '例：812',
+    labelBankName: '銀行名稱',
+    bankNamePh: '例：台新銀行',
+    labelBankAccount: '匯款帳號',
+    bankAccountPh: '例：2012-10-0001234-5',
+    labelDefaultNote: '預設備註（新開單自動帶入）',
+    defaultNotePh: '例：完工驗收後七日內匯款',
+    saveProfileBtn: '儲存資訊',
+    historyModalTitle: '已留底單據',
+    backupHint: '換手機或清快取前可匯出備份',
+    exportBackupBtn: '匯出備份',
+    importBackupBtn: '匯入還原',
     emptyHistory: '尚未留存任何底稿',
     viewBtn: '預覽',
     toInvoiceBtn: '轉請款單',
@@ -87,17 +127,20 @@ const UI_COPY = {
     defaultUnit: '式',
     defaultBiz: '報價／請款單',
     helpPrefsTitle: '偏好設定',
+    labelPrefLanguage: '顯示語言',
     helpTaxLabel: '啟用 5% 營業稅計算',
     helpTaxExcl: '外加 5%（未稅）',
     helpTaxIncl: '內含 5%（含稅）',
     helpUsageTitle: '使用方式',
     helpUsageP1: '先點<strong>我的資料</strong>填寫聯絡方式與匯款帳號，所有資料只保存在你的手機本機。',
     helpUsageP2: '點選下方<strong>常用項目</strong>或新增臨時項目，調整數量後按<strong>預覽撕下</strong>，即可直接分享圖卡到 LINE 或列印存成 PDF。',
-    helpUsageP3: '按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出 JSON 備份以防更換裝置時遺失。',
+    helpUsageP3: '按<strong>留底並開新單</strong>可保存紀錄；在<strong>底稿</strong>中可將已開出的報價單一鍵<strong>轉為請款單</strong>，也能匯出備份檔以防更換裝置時遺失。',
     helpMultiInstall: '提示：在 iPhone／iPad 上透過 Safari 多次「加入主畫面」，可為不同身分（如個人接案與公司行號）各自獨立保存資料；Android 同瀏覽器設定檔通常共用資料。'
   },
   en: {
     appTitle: 'Quick Quote',
+    currency: '$',
+    currencyLabel: '$',
     quote: 'Quote',
     invoice: 'Invoice',
     quoteStamp: 'QUOTE',
@@ -129,7 +172,11 @@ const UI_COPY = {
     backEdit: '← Edit',
     saveAndNew: 'Save & New',
     shareImage: 'Share / Save Image',
+    downloadImage: 'Download PNG Card',
     printPdf: 'Save PDF / Print',
+    postDeliverImageText: 'Card ready! Archive it so you can convert it to an invoice later.',
+    postDeliverPrintText: 'Sent to print! Archive it so you can convert it to an invoice later.',
+    postDeliverSaveBtn: '✓ Save & New',
     itemCol: 'Item',
     qtyCol: 'Qty',
     unitPriceCol: 'Rate',
@@ -156,6 +203,40 @@ const UI_COPY = {
     editSlipItemTitle: 'Edit Slip Item',
     presetSavedToast: 'Saved item updated',
     presetDeletedToast: 'Saved item deleted',
+    presetModalTitle: 'Saved Items',
+    modalAddPreset: '+ Add',
+    labelItemName: 'Item Name',
+    itemNamePh: 'e.g. Replace Wall Outlet',
+    labelItemPrice: 'Unit Price ($)',
+    itemPricePh: '60',
+    labelItemUnit: 'Unit',
+    itemUnitPh: 'ea / hr / job',
+    labelItemQty: 'Quantity',
+    labelSaveAsPreset: 'Also save to Saved Items',
+    deleteItemFormBtn: 'Delete this item',
+    cancelBtn: 'Cancel',
+    saveBtn: 'Save',
+    profileModalTitle: 'Contact & Payment Info',
+    profilePrivacyNote: 'All details stay locally on this device and are never uploaded.',
+    labelBizName: 'Business / Studio / Name',
+    bizNamePh: 'e.g. HandyFix Studio',
+    labelPhone: 'Phone',
+    phonePh: '+1 555-0123',
+    labelLineId: 'Messaging ID (optional)',
+    lineIdPh: '@handyfix',
+    labelBankCode: 'Bank / Routing Code',
+    bankCodePh: 'e.g. 021000021',
+    labelBankName: 'Bank Name',
+    bankNamePh: 'e.g. Chase Bank',
+    labelBankAccount: 'Account Number',
+    bankAccountPh: 'e.g. 1234-5678-9012',
+    labelDefaultNote: 'Default Note (auto-filled on new slips)',
+    defaultNotePh: 'e.g. Due within 7 days of completion',
+    saveProfileBtn: 'Save Info',
+    historyModalTitle: 'Saved Slips',
+    backupHint: 'Export a backup before switching devices',
+    exportBackupBtn: 'Export Backup',
+    importBackupBtn: 'Restore Backup',
     emptyHistory: 'No saved slips yet',
     viewBtn: 'View',
     toInvoiceBtn: 'To Invoice',
@@ -166,13 +247,14 @@ const UI_COPY = {
     defaultUnit: 'ea',
     defaultBiz: 'Quote / Invoice',
     helpPrefsTitle: 'Preferences',
+    labelPrefLanguage: 'Language',
     helpTaxLabel: 'Enable 5% tax calculation',
     helpTaxExcl: 'Add 5% (tax excluded)',
     helpTaxIncl: 'Incl. 5% (tax included)',
     helpUsageTitle: 'How to use',
     helpUsageP1: 'Open <strong>My Info</strong> to add your contact and payment details. Everything stays privately on this device.',
     helpUsageP2: 'Tap <strong>Saved Items</strong> or add a one-off item, adjust quantities, then tap <strong>Preview & Tear</strong> to share a PNG card or print to PDF.',
-    helpUsageP3: 'Tap <strong>Save & New</strong> to archive a slip. Open <strong>History</strong> to convert any quote into an invoice in one tap, or export a JSON backup.',
+    helpUsageP3: 'Tap <strong>Save & New</strong> to archive a slip. Open <strong>History</strong> to convert any quote into an invoice in one tap, or export a backup file.',
     helpMultiInstall: 'Tip: On iPhone/iPad, adding multiple copies from Safari isolates each icon’s storage (e.g. personal vs. business). On Android, shortcuts in the same Chrome profile usually share data.'
   }
 };
@@ -197,8 +279,17 @@ function ui() {
 
 // Helpers
 const uid = () => Math.random().toString(36).slice(2, 10);
-const fmtMoney = n => 'NT$ ' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const fmtMoney = n => ui().currency + Math.round(Number(n) || 0).toLocaleString('en-US');
 const fmtNum = n => Math.round(Number(n) || 0).toLocaleString('en-US');
+
+function canNativeShareFiles() {
+  try {
+    if (typeof navigator.canShare !== 'function' || typeof File !== 'function') return false;
+    return Boolean(navigator.canShare({ files: [new File([''], 'quote.png', { type: 'image/png' })] }));
+  } catch {
+    return false;
+  }
+}
 
 function todayStr() {
   const d = new Date();
@@ -220,11 +311,20 @@ function makeSlipNumber(type, dateStr, seqMap) {
 }
 
 function defaultPresets() {
+  const code = currentLangCode();
+  if (code === 'zh-TW' || code === 'zh-CN') {
+    return [
+      { id: uid(), name: '基本出勤檢修', unit: '次', price: 800, useCount: 4 },
+      { id: uid(), name: '更換牆面雙插座', unit: '組', price: 600, useCount: 3 },
+      { id: uid(), name: '更換水龍頭軟管', unit: '條', price: 450, useCount: 2 },
+      { id: uid(), name: '場勘與報價諮詢', unit: '趟', price: 500, useCount: 1 }
+    ];
+  }
   return [
-    { id: uid(), name: '基本出勤檢修', unit: '次', price: 800, useCount: 4 },
-    { id: uid(), name: '更換牆面雙插座', unit: '組', price: 600, useCount: 3 },
-    { id: uid(), name: '更換水龍頭軟管', unit: '條', price: 450, useCount: 2 },
-    { id: uid(), name: '場勘與報價諮詢', unit: '趟', price: 500, useCount: 1 }
+    { id: uid(), name: 'Standard Service Call', unit: 'visit', price: 80, useCount: 4 },
+    { id: uid(), name: 'Replace Wall Outlet', unit: 'ea', price: 60, useCount: 3 },
+    { id: uid(), name: 'Replace Faucet Hose', unit: 'ea', price: 45, useCount: 2 },
+    { id: uid(), name: 'On-Site Inspection', unit: 'visit', price: 50, useCount: 1 }
   ];
 }
 
@@ -386,10 +486,31 @@ function loadState() {
 }
 
 let state = loadState();
+let presetOrderIds = [];
 let activePreviewSlip = null; // null = current draft, or a history record object
+let isViewingHistorySlip = false;
 let itemFormContext = null;   // { mode: 'add-preset' | 'edit-preset' | 'add-custom' | 'edit-slip-item', id? }
 let toastTimer = null;
+let toastHideTimer = null;
 let undoHandler = null;
+
+function refreshPresetOrder() {
+  presetOrderIds = [...state.presets]
+    .sort((a, b) => (b.useCount || 0) - (a.useCount || 0))
+    .map(p => p.id);
+}
+
+function getOrderedPresets() {
+  const rank = new Map(presetOrderIds.map((id, idx) => [id, idx]));
+  return [...state.presets].sort((a, b) => {
+    const ra = rank.has(a.id) ? rank.get(a.id) : -1;
+    const rb = rank.has(b.id) ? rank.get(b.id) : -1;
+    if (ra !== rb) return ra - rb;
+    return (b.useCount || 0) - (a.useCount || 0);
+  });
+}
+
+refreshPresetOrder();
 
 function saveState() {
   globalThis.__quickQuoteBusy = state.draft.items.length > 0;
@@ -412,8 +533,23 @@ function calcTotals(items, taxEnabled, taxMode) {
   return { subtotal: raw, tax, total: raw + tax };
 }
 
+function hideToast() {
+  const toast = el('toast');
+  toast.classList.remove('is-open');
+  toast.setAttribute('aria-hidden', 'true');
+  undoHandler = null;
+  clearTimeout(toastHideTimer);
+  toastHideTimer = setTimeout(() => {
+    if (!toast.classList.contains('is-open') && typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+  }, 220);
+}
+
 function showToast(text, onUndo = null) {
   const toast = el('toast');
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
   el('toastText').textContent = text;
   const btn = el('toastUndo');
   undoHandler = onUndo;
@@ -423,23 +559,20 @@ function showToast(text, onUndo = null) {
   } else {
     btn.hidden = true;
   }
+  if (typeof toast.showPopover === 'function') {
+    try {
+      if (!toast.matches(':popover-open')) toast.showPopover();
+    } catch {}
+  }
   toast.setAttribute('aria-hidden', 'false');
   toast.classList.add('is-open');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('is-open');
-    toast.setAttribute('aria-hidden', 'true');
-    undoHandler = null;
-  }, onUndo ? 5000 : 1800);
+  toastTimer = setTimeout(hideToast, onUndo ? 5000 : 1800);
 }
 
 el('toastUndo').onclick = () => {
   if (undoHandler) undoHandler();
-  const toast = el('toast');
-  toast.classList.remove('is-open');
-  toast.setAttribute('aria-hidden', 'true');
   clearTimeout(toastTimer);
-  undoHandler = null;
+  hideToast();
 };
 
 async function copyTextFallback(text) {
@@ -543,7 +676,14 @@ function renderPaperSlip() {
     const nameBtn = document.createElement('button');
     nameBtn.type = 'button';
     nameBtn.className = 'item-name-btn';
-    nameBtn.textContent = item.name;
+    nameBtn.title = t.editSlipItemTitle;
+    const nameText = document.createElement('span');
+    nameText.textContent = item.name;
+    const editHint = document.createElement('span');
+    editHint.className = 'item-edit-hint';
+    editHint.setAttribute('aria-hidden', 'true');
+    editHint.textContent = '✎';
+    nameBtn.append(nameText, editHint);
     nameBtn.onclick = () => openItemForm({ mode: 'edit-slip-item', id: item.id });
 
     const unitMeta = document.createElement('div');
@@ -566,7 +706,8 @@ function renderPaperSlip() {
     minus.className = 'qty-btn';
     minus.setAttribute('aria-label', '−1');
     minus.textContent = '−';
-    minus.onclick = () => updateItemQty(item.id, item.qty - 1);
+    minus.disabled = item.qty <= 1;
+    minus.onclick = () => updateItemQty(item.id, Math.max(1, item.qty - 1));
 
     const qtyInput = document.createElement('input');
     qtyInput.type = 'number';
@@ -617,6 +758,10 @@ function renderPaperSlip() {
   el('senderSummary').textContent = parts.length ? parts.join(' · ') : t.senderEmpty;
   el('editSenderInline').textContent = parts.length ? t.edit : t.setup;
 
+  const hasDraftContent = d.items.length > 0 || Boolean(d.customer) || Boolean(d.note && d.note !== (state.profile.defaultNote || ''));
+  if (el('slipUtilityRow')) el('slipUtilityRow').hidden = !hasDraftContent;
+  if (el('deskClearSlip')) el('deskClearSlip').disabled = !hasDraftContent;
+
   // Totals
   const totals = calcTotals(d.items, state.prefs.taxEnabled, state.prefs.taxMode);
   const taxBox = el('taxBreakdown');
@@ -634,8 +779,8 @@ function renderPaperSlip() {
 function renderQuickChips() {
   const box = el('quickChips');
   box.innerHTML = '';
-  const sorted = [...state.presets].sort((a, b) => (b.useCount || 0) - (a.useCount || 0)).slice(0, 6);
-  for (const preset of sorted) {
+  const ordered = getOrderedPresets().slice(0, 6);
+  for (const preset of ordered) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chip-btn';
@@ -654,8 +799,7 @@ function renderPresetList(targetUl, query) {
   const q = (query || '').trim().toLowerCase();
   const t = ui();
   targetUl.innerHTML = '';
-  const filtered = [...state.presets]
-    .sort((a, b) => (b.useCount || 0) - (a.useCount || 0))
+  const filtered = getOrderedPresets()
     .filter(p => !q || p.name.toLowerCase().includes(q));
 
   for (const preset of filtered) {
@@ -851,7 +995,9 @@ el('itemForm').onsubmit = e => {
   if (!name) return;
 
   if (itemFormContext.mode === 'add-preset') {
-    state.presets.unshift({ id: uid(), name, unit, price, useCount: 1 });
+    const newId = uid();
+    state.presets.unshift({ id: newId, name, unit, price, useCount: 1 });
+    presetOrderIds.unshift(newId);
     showToast(ui().presetSavedToast);
   } else if (itemFormContext.mode === 'edit-preset') {
     const p = state.presets.find(x => x.id === itemFormContext.id);
@@ -862,6 +1008,7 @@ el('itemForm').onsubmit = e => {
     if (el('saveAsPresetCheck').checked) {
       presetId = uid();
       state.presets.unshift({ id: presetId, name, unit, price, useCount: 1 });
+      presetOrderIds.unshift(presetId);
     }
     state.draft.items.push({ id: uid(), presetId, name, unit, price, qty });
     showToast(ui().addedToast(name));
@@ -972,8 +1119,8 @@ function renderPrintableSlip(slip) {
   `).join('');
 
   const taxRows = slip.taxEnabled ? `
-    <div class="slip-doc-total-row"><span>${t.subtotal}</span><span>NT$ ${fmtNum(slip.subtotal)}</span></div>
-    <div class="slip-doc-total-row"><span>${slip.taxMode === 'included' ? t.taxIncl : t.taxExcl}</span><span>NT$ ${fmtNum(slip.tax)}</span></div>
+    <div class="slip-doc-total-row"><span>${t.subtotal}</span><span>${fmtMoney(slip.subtotal)}</span></div>
+    <div class="slip-doc-total-row"><span>${slip.taxMode === 'included' ? t.taxIncl : t.taxExcl}</span><span>${fmtMoney(slip.tax)}</span></div>
   ` : '';
 
   const footerItems = [];
@@ -1010,7 +1157,7 @@ function renderPrintableSlip(slip) {
         ${taxRows}
         <div class="slip-doc-total-row slip-doc-grand">
           <span>${t.total}</span>
-          <span>NT$ ${fmtNum(slip.total)}</span>
+          <span>${fmtMoney(slip.total)}</span>
         </div>
       </div>
       ${footerItems.length ? `<div class="slip-doc-footer">${footerItems.join('')}</div>` : ''}
@@ -1018,13 +1165,25 @@ function renderPrintableSlip(slip) {
   `;
 }
 
+function markPreviewDelivered(mode) {
+  if (isViewingHistorySlip) return;
+  const t = ui();
+  el('postDeliverText').textContent = mode === 'print' ? t.postDeliverPrintText : t.postDeliverImageText;
+  el('postDeliverSaveBtn').textContent = t.postDeliverSaveBtn;
+  el('postDeliverBar').hidden = false;
+  el('saveAndNew').classList.add('is-highlighted');
+}
+
 function openPreview(historySlip = null) {
   if (!historySlip && !state.draft.items.length) {
     showToast(ui().needItemsToast);
     return;
   }
+  isViewingHistorySlip = Boolean(historySlip);
   activePreviewSlip = buildSlipSnapshot(historySlip);
-  el('saveAndNew').hidden = Boolean(historySlip);
+  el('saveAndNew').hidden = isViewingHistorySlip;
+  el('saveAndNew').classList.remove('is-highlighted');
+  el('postDeliverBar').hidden = true;
   renderPrintableSlip(activePreviewSlip);
   openModal('previewModal');
 }
@@ -1050,6 +1209,7 @@ function saveDraftToHistoryAndReset() {
     items: []
   };
 
+  refreshPresetOrder();
   closeModal('previewModal');
   renderAll();
   showToast(ui().savedHistoryToast);
@@ -1097,8 +1257,12 @@ function renderSlipToPngBlob(slip) {
 
   const itemsH = itemLayouts.reduce((s, r) => s + r.rowH, 0);
   const taxH = slip.taxEnabled ? 72 : 0;
-  const footerH = (noteLines.length ? noteLines.length * 30 + 18 : 0) + (bankLines.length ? bankLines.length * 30 + 36 : 0);
-  const H = 290 + itemsH + taxH + 110 + (footerH ? footerH + 34 : 0) + 44;
+  const hasFooter = noteLines.length > 0 || bankLines.length > 0;
+  const footerH = hasFooter
+    ? 22 + (noteLines.length ? noteLines.length * 30 + 10 : 0) + (bankLines.length ? bankLines.length * 30 + 26 : 0) + 28
+    : 0;
+  // Exact layout height: header+tableTop (252) + items + totals gap (22) + tax + grandTotal (44) + footer or bottom margin (36)
+  const H = 252 + itemsH + 22 + taxH + (hasFooter ? 58 + footerH : 44 + 36);
 
   const canvas = document.createElement('canvas');
   canvas.width = W * scale;
@@ -1228,16 +1392,16 @@ function renderSlipToPngBlob(slip) {
   if (slip.taxEnabled) {
     ctx.fillStyle = '#6e695f';
     ctx.font = `400 22px ${fontBase}`;
-    ctx.fillText(`${t.subtotal}   NT$ ${fmtNum(slip.subtotal)}`, W - padX, y);
+    ctx.fillText(`${t.subtotal}   ${fmtMoney(slip.subtotal)}`, W - padX, y);
     y += 34;
     const taxLbl = slip.taxMode === 'included' ? t.taxIncl : t.taxExcl;
-    ctx.fillText(`${taxLbl}   NT$ ${fmtNum(slip.tax)}`, W - padX, y);
+    ctx.fillText(`${taxLbl}   ${fmtMoney(slip.tax)}`, W - padX, y);
     y += 38;
   }
 
   ctx.fillStyle = '#272623';
   ctx.font = `700 32px ${fontBase}`;
-  ctx.fillText(`${t.total}   NT$ ${fmtNum(slip.total)}`, W - padX, y);
+  ctx.fillText(`${t.total}   ${fmtMoney(slip.total)}`, W - padX, y);
   ctx.textAlign = 'left';
   y += 58;
 
@@ -1294,6 +1458,7 @@ async function shareOrDownloadImage() {
     const file = new File([blob], filename, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: `${label} ${slip.number}` });
+      markPreviewDelivered('image');
       return;
     }
     const url = URL.createObjectURL(blob);
@@ -1305,6 +1470,7 @@ async function shareOrDownloadImage() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     showToast(t.imageDownloadedToast);
+    markPreviewDelivered('image');
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     showToast(String(err.message || err));
@@ -1444,6 +1610,7 @@ function importBackupFile(file) {
         throw new Error('bad format');
       }
       state = normalizeState(data);
+      refreshPresetOrder();
       renderAll();
       renderHistoryModal();
       showToast(ui().backupImportedToast);
@@ -1499,10 +1666,57 @@ function translate() {
   el('previewTear').textContent = u.previewTear;
   el('closePreview').textContent = u.backEdit;
   el('saveAndNew').textContent = u.saveAndNew;
-  el('shareImageBtn').textContent = u.shareImage;
+  el('shareImageBtn').textContent = canNativeShareFiles() ? u.shareImage : u.downloadImage;
   el('printPdfBtn').textContent = u.printPdf;
+  el('postDeliverText').textContent = u.postDeliverImageText;
+  el('postDeliverSaveBtn').textContent = u.postDeliverSaveBtn;
+
+  // Modals: Preset, Item Form, Profile, History
+  el('presetModalTitle').textContent = u.presetModalTitle;
+  el('modalAddPreset').textContent = u.modalAddPreset;
+  el('labelItemName').textContent = u.labelItemName;
+  el('itemNameInput').placeholder = u.itemNamePh;
+  el('labelItemPrice').textContent = u.labelItemPrice;
+  el('itemPriceInput').placeholder = u.itemPricePh;
+  el('labelItemUnit').textContent = u.labelItemUnit;
+  el('itemUnitInput').placeholder = u.itemUnitPh;
+  el('labelItemQty').textContent = u.labelItemQty;
+  el('labelSaveAsPreset').textContent = u.labelSaveAsPreset;
+  el('deleteItemFormBtn').textContent = u.deleteItemFormBtn;
+  el('cancelItemForm').textContent = u.cancelBtn;
+  el('submitItemForm').textContent = u.saveBtn;
+
+  el('profileModalTitle').textContent = u.profileModalTitle;
+  el('profilePrivacyNote').textContent = u.profilePrivacyNote;
+  el('labelBizName').textContent = u.labelBizName;
+  el('bizNameInput').placeholder = u.bizNamePh;
+  el('labelPhone').textContent = u.labelPhone;
+  el('phoneInput').placeholder = u.phonePh;
+  el('labelLineId').textContent = u.labelLineId;
+  el('lineIdInput').placeholder = u.lineIdPh;
+  el('labelBankCode').textContent = u.labelBankCode;
+  el('bankCodeInput').placeholder = u.bankCodePh;
+  el('labelBankName').textContent = u.labelBankName;
+  el('bankNameInput').placeholder = u.bankNamePh;
+  el('labelBankAccount').textContent = u.labelBankAccount;
+  el('bankAccountInput').placeholder = u.bankAccountPh;
+  el('labelDefaultNote').textContent = u.labelDefaultNote;
+  el('defaultNoteInput').placeholder = u.defaultNotePh;
+  el('cancelProfile').textContent = u.cancelBtn;
+  el('saveProfile').textContent = u.saveProfileBtn;
+
+  el('historyModalTitle').textContent = u.historyModalTitle;
+  el('backupHint').textContent = u.backupHint;
+  el('exportBackupBtn').textContent = u.exportBackupBtn;
+  el('importBackupBtn').textContent = u.importBackupBtn;
   el('emptyHistoryText').textContent = u.emptyHistory;
+
+  for (const closeId of ['closePresetModal', 'closeItemForm', 'closeProfileModal', 'closeHistoryModal']) {
+    if (el(closeId)) el(closeId).setAttribute('aria-label', t.close);
+  }
+
   el('helpPrefsTitle').textContent = u.helpPrefsTitle;
+  el('labelPrefLanguage').textContent = u.labelPrefLanguage;
   el('labelPrefTax').textContent = u.helpTaxLabel;
   el('labelTaxExcl').textContent = u.helpTaxExcl;
   el('labelTaxIncl').textContent = u.helpTaxIncl;
@@ -1618,8 +1832,12 @@ el('deskClearSlip').onclick = clearDraftSlip;
 el('previewTear').onclick = () => openPreview(null);
 el('closePreview').onclick = () => closeModal('previewModal');
 el('saveAndNew').onclick = saveDraftToHistoryAndReset;
+el('postDeliverSaveBtn').onclick = saveDraftToHistoryAndReset;
 el('shareImageBtn').onclick = shareOrDownloadImage;
-el('printPdfBtn').onclick = () => window.print();
+el('printPdfBtn').onclick = () => {
+  window.print();
+  markPreviewDelivered('print');
+};
 
 el('exportBackupBtn').onclick = exportBackup;
 el('importBackupBtn').onclick = () => el('importBackupFile').click();

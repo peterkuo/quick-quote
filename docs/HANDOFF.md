@@ -6,10 +6,15 @@
 - 實體隱喻：實體二聯估價單本（暖白紙感、等寬數字、虛線打孔撕裂口、墨綠報價／朱紅請款印章感，撕下交付、底稿留本機）。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 本版（`v002`）依使用者明確全權授權，完成最新 `webapp-kit` 規範升級（含 `d6540e5`）、R053 分享按鈕實作、UI 打磨、封存 `v001`、補齊 GitHub Actions CI 與 `git & gh` 發布。
+- 本版（`v003`）依 `docs/REVIEW.md`（原評分 80）與 2026-12-26 全量自動化校準授權，完成 Top 3 高槓桿修繕、關鍵 Bug 修復與 R098–R100 基準對齊：
+  1. **鎖定點擊當下常用項目順序**：改以單張單據期間固定排序（`presetOrderIds`），僅於初始化、留底開新單、匯入備份時依 `useCount` 刷新，解決連點常用晶片／清單邊點邊換位誤觸。
+  2. **打通「傳送圖卡／列印 PDF → 留底開新單」閉環**：預覽交付後自動顯示 `#postDeliverBar` 高對比引導條與一鍵「✓ 留底並開新單」並同步高亮頂部 `#saveAndNew`；依 `navigator.canShare({ files })` 區分手機分享與桌機下載 PNG 文案。
+  3. **補齊 4 座彈層完整多語翻譯與頁首瘦身**：將 `<select id="language">` 收進 `?` 偏好設定，手機頂欄縮回單列並減少 `--top-gap`；補齊 `#presetModal`、`#itemFormModal`、`#profileModal`、`#historyModal` 全部欄位與按鈕翻譯，並依語系提供對應預設品項與幣別符號（`NT$` / `$`）。
+  4. **清理手機紙卡邊界與防誤觸**：將 `.mobile-quick-zone` 移出 `#paperCard` 成為獨立快選盤；`#clearSlip` 移離常用快選高頻區且空白時自動隱藏；明細 `−` 按鈕在數量為 `1` 時停用（與輸入框行為一致，刪除改由右側 `✕` 搭配 5 秒 Undo）；品名按鈕加上 `✎` 編輯提示。
+  5. **Canvas PNG 精準高度與 R098 Top Layer Toast**：修正無備註／匯款資訊時 PNG 底部多餘留白；`#toast` 升級為 `popover="manual"`（Top Layer，避免被 `<dialog>` 遮蔽）。
 - R053 分享按鈕歸類：`main`（成果／互動型），置於主頁右上角與 `?` 並排之 44×44px 圖示按鈕；優先呼叫 `navigator.share`，退回複製乾淨正式網址 `https://peterkuo.github.io/quick-quote/`（不含客戶／金額／語系／本機路徑）並顯示 1.8s 不擠動版面的 Toast。
 - 隱私考量：不提供帶客戶／金額／匯款資訊的 URL 參數與 Siri 捷徑。
-- R042 說明底部外部連結：現行 `tools/verify.mjs` 與 `tools/history.mjs` 強制 `offline.html` 不含 `href=`，故保留頂部純文字 `v002 by TaiOne`，外部清單連結留待後續討論。
+- R042 說明底部外部連結：現行 `tools/verify.mjs` 與 `tools/history.mjs` 強制 `offline.html` 不含 `href=`，故保留頂部純文字 `v003 by TaiOne`，外部清單連結留待後續討論。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html`：主頁面（含 OG meta、2 列手機／單列桌機頁首、R053 分享鍵、全域錯誤逃生出口 `#errorBanner`）、紙本單據、五組彈層與標準 `?` 說明對話框。
@@ -19,10 +24,10 @@
 - `.github/workflows/verify.yml`＋`tools/smoke.mjs`：GitHub Actions 自動跑 `verify.mjs`、無頭 Chromium 桌面＋手機煙霧測試與 Pages 線上健檢。
 - `history/v001.html`＋`history/index.json`：已封存前次正式版 `v001`（`9843841`）。
 - 資料保存：`localStorage` 鍵名 `quick-quote.language`、`quick-quote.state`（全本機保存，全 `try/catch` 包裝）。
-- 版本與快取：`version.js`（目前 `v002`）、`sw.js`（瀏覽器與安裝版快取隔離）、`site.js`（`canApplyUpdate()` 保護未清空單據）。
+- 版本與快取：`version.js`（目前 `v003`）、`sw.js`（瀏覽器與安裝版快取隔離）、`site.js`（`canApplyUpdate()` 保護未清空單據）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
-- `node tools/offline.mjs` 產生 `offline.html`（已實測 `file://` 開啟零錯誤，且與 `index.html` 同步 `v002`）。
+- `node tools/offline.mjs` 產生 `offline.html`（已實測與 `index.html` 同步 `v003`）。
 - 圖示由 `node tools/icons.mjs` 產生純程式繪製 PNG（無第三方圖檔），零外部執行期 CDN。
 - 授權：MIT © 2026 TaiOne。
 
@@ -48,15 +53,15 @@ node tools/preview.mjs
 - `site.js` 已啟用 `quick-quote` 公開線上頁面瀏覽統計（GoatCounter，本機與離線單檔不觸發）。
 
 ## 已測項目與結果、實機待測項目
-- `node --check app.js` / `locales.js` / `tools/smoke.mjs`：PASS
-- `node --test tools/verify.mjs`：18/18 PASS（含 18 語系完整鍵值、單檔同步、18 國目錄名稱、`history/v001.html` 封存隔離驗證）
-- 無頭 Edge CDP 煙霧測試（暫存腳本測畢已刪）：
-  - 桌面 `1280×800` 與手機 `390×844`：0 `console.error`、0 `pageerror`、0 `HTTP>=400`、0 水平溢位、頁首零重疊、主要按鍵與晶片 ≥ 44×44px。
-  - 走完 R053 分享複製＋1.8s 無位移 Toast、加入常用／調數量／切換請款單／Canvas PNG 產生（117 KB）／留底開新單／5% 稅金／`schemaVersion: 2` 重整還原、損毀與畸形 JSON 安全恢復、全域錯誤逃生出口、`?`／`Esc` 快捷鍵不誤關底層彈層、中英切換、`versions` 顯示 `v001`。
-  - `file://` 直接開啟 `offline.html`（`v002`）與 `history/v001.html`（`v001`）：0 錯誤、無溢位、核心互動正常。
+- `v003` 驗收結果（2026-12-26）：
+  - `node --check app.js`：PASS
+  - `node tools/offline.mjs`：重建 `offline.html`（`v003`）成功
+  - `node --test tools/verify.mjs`：18/18 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs quick-quote`：PASS（0 error, 0 warn，R098 Top Layer Toast 通過）
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs quick-quote`：PASS（5/5 gates）
 - 實機待測：iPhone Safari / Android Chrome 原生分享 PNG 到 LINE、主頁分享鍵呼叫系統分享面板、實機螢幕鍵盤捲動與加入主畫面多份安裝。
 
 ## 已知限制與下一步
-- `UI_COPY` 內文（單據項目與表單）目前為繁中＋英文備援，未來如需 18 語系全 UI 翻譯可再擴充。
+- `UI_COPY` 內文目前為繁中＋完整英文備援，未來如需 18 語系全 UI 翻譯可再擴充。
 - R042 說明底部外部清單連結待與 `offline.html` 零 `href=` 規則協調後決定。
-- 公開清單 `webApps` 版號由協調者統一批次更新為 `v002`。
+- 本 App 尚未收錄進公開清單 `webApps`，維持未上架狀態（僅推送本倉 `origin`）。
