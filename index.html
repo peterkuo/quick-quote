@@ -380,5 +380,17 @@
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
   </dialog>
+
+  <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmMessage">
+    <form method="dialog">
+      <h2 id="confirmTitle">Confirm</h2>
+      <button id="confirmCloseBtn" type="submit" value="cancel" aria-label="Close">×</button>
+    </form>
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button id="confirmCancelBtn" type="button" class="ghost-btn">Cancel</button>
+      <button id="confirmOkBtn" type="button" class="primary-btn">Confirm</button>
+    </div>
+  </dialog>
 </body>
 </html>

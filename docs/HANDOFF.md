@@ -6,7 +6,7 @@
 - 實體隱喻：實體二聯估價單本（暖白紙感、等寬數字、虛線打孔撕裂口、墨綠報價／朱紅請款印章感，撕下交付、底稿留本機）。
 
 ## 使用者已確認的偏好、專案例外及原因
-- 本版（`v003`）依 `docs/REVIEW.md`（原評分 80）與 2026-12-26 全量自動化校準授權，完成 Top 3 高槓桿修繕、關鍵 Bug 修復與 R098–R100 基準對齊：
+- 本版（`v004`）依 Wave 3 完成底線修繕（前版 `v003` 依 `docs/REVIEW.md` 完成 Top 3 高槓桿修繕）：
   1. **鎖定點擊當下常用項目順序**：改以單張單據期間固定排序（`presetOrderIds`），僅於初始化、留底開新單、匯入備份時依 `useCount` 刷新，解決連點常用晶片／清單邊點邊換位誤觸。
   2. **打通「傳送圖卡／列印 PDF → 留底開新單」閉環**：預覽交付後自動顯示 `#postDeliverBar` 高對比引導條與一鍵「✓ 留底並開新單」並同步高亮頂部 `#saveAndNew`；依 `navigator.canShare({ files })` 區分手機分享與桌機下載 PNG 文案。
   3. **補齊 4 座彈層完整多語翻譯與頁首瘦身**：將 `<select id="language">` 收進 `?` 偏好設定，手機頂欄縮回單列並減少 `--top-gap`；補齊 `#presetModal`、`#itemFormModal`、`#profileModal`、`#historyModal` 全部欄位與按鈕翻譯，並依語系提供對應預設品項與幣別符號（`NT$` / `$`）。
@@ -24,7 +24,7 @@
 - `.github/workflows/verify.yml`＋`tools/smoke.mjs`：GitHub Actions 自動跑 `verify.mjs`、無頭 Chromium 桌面＋手機煙霧測試與 Pages 線上健檢。
 - `history/v001.html`＋`history/index.json`：已封存前次正式版 `v001`（`9843841`）。
 - 資料保存：`localStorage` 鍵名 `quick-quote.language`、`quick-quote.state`（全本機保存，全 `try/catch` 包裝）。
-- 版本與快取：`version.js`（目前 `v003`）、`sw.js`（瀏覽器與安裝版快取隔離）、`site.js`（`canApplyUpdate()` 保護未清空單據）。
+- 版本與快取：`version.js`（目前 `v004`）、`sw.js`（瀏覽器與安裝版快取隔離）、`site.js`（`canApplyUpdate()` 保護未清空單據）。
 
 ## 單檔離線版產生與驗收、授權和素材來源
 - `node tools/offline.mjs` 產生 `offline.html`（已實測與 `index.html` 同步 `v003`）。
@@ -53,6 +53,9 @@ node tools/preview.mjs
 - `site.js` 已啟用 `quick-quote` 公開線上頁面瀏覽統計（GoatCounter，本機與離線單檔不觸發）。
 
 ## 已測項目與結果、實機待測項目
+- `v004` 驗收結果（2026-12-27 Wave 3 底線修繕）：
+  - 3 處原生 `confirm()` 改為內嵌 `<dialog id="confirmDialog">`（置於 `#helpDialog` 之後，保留 `#helpDialog` 為首位 `<dialog>`，複用 `UI_COPY`/`messages` 文案）；升版 `v004`、重建 `offline.html` 並封存 `history/v003.html`。
+  - `verify.mjs` 18/18 PASS、`stability-lint` 0 error（1 warn）、`stability-smoke` 8/8 PASS。
 - `v003` 驗收結果（2026-12-26）：
   - `node --check app.js`：PASS
   - `node tools/offline.mjs`：重建 `offline.html`（`v003`）成功

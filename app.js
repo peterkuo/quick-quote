@@ -1021,10 +1021,37 @@ el('itemForm').onsubmit = e => {
   renderAll();
 };
 
-el('deleteItemFormBtn').onclick = () => {
+let confirmDialogResolve = null;
+function askConfirm(message, opts = {}) {
+  const dlg = el('confirmDialog');
+  if (!dlg || typeof dlg.showModal !== 'function') return Promise.resolve(false);
+  if (confirmDialogResolve) {
+    const prev = confirmDialogResolve;
+    confirmDialogResolve = null;
+    prev(false);
+  }
+  const u = ui();
+  el('confirmTitle').textContent = opts.title || u.delBtn;
+  el('confirmMessage').textContent = String(message || '');
+  el('confirmCancelBtn').textContent = opts.cancelText || u.cancelBtn;
+  el('confirmOkBtn').textContent = opts.okText || u.delBtn;
+  return new Promise(resolve => {
+    confirmDialogResolve = resolve;
+    dlg.onclose = () => {
+      const done = confirmDialogResolve;
+      confirmDialogResolve = null;
+      if (done) done(dlg.returnValue === 'ok');
+    };
+    dlg.returnValue = 'cancel';
+    dlg.showModal();
+    el('confirmCancelBtn')?.focus();
+  });
+}
+
+el('deleteItemFormBtn').onclick = async () => {
   if (!itemFormContext) return;
   if (itemFormContext.mode === 'edit-preset') {
-    if (!confirm(ui().confirmDeletePreset)) return;
+    if (!(await askConfirm(ui().confirmDeletePreset))) return;
     state.presets = state.presets.filter(x => x.id !== itemFormContext.id);
     closeModal('itemFormModal');
     renderAll();
@@ -1566,8 +1593,8 @@ function renderHistoryModal() {
     delBtn.type = 'button';
     delBtn.className = 'danger-link';
     delBtn.textContent = t.delBtn;
-    delBtn.onclick = () => {
-      if (!confirm(t.confirmDeleteHistory)) return;
+    delBtn.onclick = async () => {
+      if (!(await askConfirm(t.confirmDeleteHistory, { title: t.delBtn, cancelText: t.cancelBtn, okText: t.delBtn }))) return;
       state.history = state.history.filter(x => x.id !== slip.id);
       renderAll();
       renderHistoryModal();
@@ -1767,14 +1794,19 @@ function reloadPage() {
 }
 
 el('errorReloadBtn').onclick = reloadPage;
-el('errorResetBtn').onclick = () => {
+el('errorResetBtn').onclick = async () => {
   const code = currentLangCode();
   const t = messages[code] || messages.en;
-  if (!confirm(t.resetConfirm)) return;
+  if (!(await askConfirm(t.resetConfirm, { title: t.resetApp, cancelText: ui().cancelBtn, okText: t.resetApp }))) return;
   try { localStorage.removeItem(stateStorageKey); } catch {}
   try { localStorage.removeItem(langStorageKey); } catch {}
   reloadPage();
 };
+el('confirmCancelBtn').onclick = () => el('confirmDialog').close('cancel');
+el('confirmOkBtn').onclick = () => el('confirmDialog').close('ok');
+el('confirmDialog').addEventListener('click', ev => {
+  if (ev.target === el('confirmDialog')) el('confirmDialog').close('cancel');
+});
 
 window.addEventListener('error', event => {
   if (event && event.message && /ResizeObserver loop/i.test(event.message)) return;
