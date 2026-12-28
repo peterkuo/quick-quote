@@ -69,6 +69,9 @@ const UI_COPY = {
     removedToast: name => `已移除「${name}」`,
     clearedToast: '已清空目前單據',
     savedHistoryToast: '已留存底稿，開啟新單據',
+    historyConflict: '底稿或單號已變動。請核對最新底稿再試。',
+    historyUnavailable: '未能儲存。請檢查瀏覽器的儲存權限與空間。',
+    singleTab: '此瀏覽器無法協調多頁留底。請只使用一個分頁。',
     needItemsToast: '請先加入至少一個項目',
     imageDownloadedToast: '已儲存圖卡 PNG',
     profileSavedToast: '已儲存我的資料',
@@ -189,6 +192,9 @@ const UI_COPY = {
     removedToast: name => `Removed "${name}"`,
     clearedToast: 'Cleared current slip',
     savedHistoryToast: 'Saved to history · New slip ready',
+    historyConflict: 'Saved slips or numbers changed. Check the latest slips and retry.',
+    historyUnavailable: 'Not saved. Check browser storage and available space.',
+    singleTab: 'This browser cannot coordinate saves. Use only one tab.',
     needItemsToast: 'Add at least one item first',
     imageDownloadedToast: 'Saved PNG card',
     profileSavedToast: 'Saved your info',
@@ -512,11 +518,85 @@ function getOrderedPresets() {
 
 refreshPresetOrder();
 
+// The open draft belongs to this tab. Only explicit history commands may
+// change saved slips. A stale render must never write its history snapshot.
+let reservedDraft = null;
+let savingSlip = false;
+let openingPreview = false;
+const sameRecord = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const localFields = () => ({
+  draft: state.draft, prefs: state.prefs, profile: state.profile, presets: state.presets
+});
+let previousFields = structuredClone(localFields());
+
+function readLatest() {
+  const raw = localStorage.getItem(stateStorageKey);
+  let latest;
+  try {
+    latest = raw ? normalizeState(JSON.parse(raw)) : createInitialState();
+  } catch {
+    throw new Error('Cannot safely update unreadable history');
+  }
+  for (const slip of latest.history) {
+    const match = /^([QI])-(\d{8})-(\d+)$/.exec(slip.number);
+    if (!match || !Number.isSafeInteger(Number(match[3]))) continue;
+    const key = match[2] + '-' + match[1];
+    latest.seq[key] = Math.max(latest.seq[key] || 0, Number(match[3]));
+  }
+  return latest;
+}
+
+function syncHistory(latest) {
+  state.history = latest.history;
+  state.seq = latest.seq;
+  renderHeaderBadges();
+  if (!el('historyModal').hidden) renderHistoryModal();
+}
+
+async function writeLedger(change) {
+  const write = async () => {
+    const latest = readLatest();
+    if (!change(latest)) {
+      syncHistory(readLatest());
+      showToast(ui().historyConflict);
+      return false;
+    }
+    try {
+      localStorage.setItem(stateStorageKey, JSON.stringify(latest));
+    } catch {
+      showToast(ui().historyUnavailable);
+      return false;
+    }
+    syncHistory(latest);
+    // Let the browser dispatch pending storage updates before releasing the lock.
+    await new Promise(resolve => setTimeout(resolve, 25));
+    return true;
+  };
+  try {
+    return navigator.locks ? await navigator.locks.request(stateStorageKey, write) : await write();
+  } catch {
+    showToast(ui().historyUnavailable);
+    return false;
+  }
+}
+
+window.addEventListener('storage', event => {
+  if (event.key !== stateStorageKey && event.key !== null) return;
+  try { syncHistory(readLatest()); } catch { showToast(ui().historyUnavailable); }
+});
+
 function saveState() {
   globalThis.__quickQuoteBusy = state.draft.items.length > 0;
-  try {
-    localStorage.setItem(stateStorageKey, JSON.stringify(state));
-  } catch {}
+  if (sameRecord(previousFields, localFields())) return;
+  const old = previousFields;
+  const fields = structuredClone(localFields());
+  previousFields = fields;
+  writeLedger(latest => {
+    for (const [key, value] of Object.entries(fields)) {
+      if (!sameRecord(old[key], value)) latest[key] = value;
+    }
+    return true;
+  });
 }
 
 function calcTotals(items, taxEnabled, taxMode) {
@@ -1201,10 +1281,29 @@ function markPreviewDelivered(mode) {
   el('saveAndNew').classList.add('is-highlighted');
 }
 
-function openPreview(historySlip = null) {
+async function openPreview(historySlip = null) {
   if (!historySlip && !state.draft.items.length) {
     showToast(ui().needItemsToast);
     return;
+  }
+  if (!historySlip) {
+    if (openingPreview) return;
+    const draft = state.draft;
+    const key = compactDate(draft.date) + '-' + (draft.type === 'invoice' ? 'I' : 'Q');
+    if (reservedDraft?.draft !== draft || reservedDraft.key !== key || reservedDraft.number !== draft.number) {
+      openingPreview = true;
+      let number;
+      const ok = await writeLedger(latest => {
+        number = makeSlipNumber(draft.type, draft.date, latest.seq);
+        latest.seq[key] = (latest.seq[key] || 0) + 1;
+        return true;
+      });
+      openingPreview = false;
+      if (!ok || state.draft !== draft || !draft.items.length) return;
+      if (key !== compactDate(draft.date) + '-' + (draft.type === 'invoice' ? 'I' : 'Q')) return;
+      draft.number = number;
+      reservedDraft = { draft, key, number };
+    }
   }
   isViewingHistorySlip = Boolean(historySlip);
   activePreviewSlip = buildSlipSnapshot(historySlip);
@@ -1215,15 +1314,19 @@ function openPreview(historySlip = null) {
   openModal('previewModal');
 }
 
-function saveDraftToHistoryAndReset() {
-  if (!state.draft.items.length) return;
-  const snap = buildSlipSnapshot(null);
-  state.history.unshift(snap);
-
-  // Increment daily sequence
-  const prefix = state.draft.type === 'invoice' ? 'I' : 'Q';
-  const seqKey = `${compactDate(state.draft.date)}-${prefix}`;
-  state.seq[seqKey] = (state.seq[seqKey] || 0) + 1;
+async function saveDraftToHistoryAndReset() {
+  if (savingSlip || isViewingHistorySlip || !activePreviewSlip || !state.draft.items.length) return;
+  const snap = activePreviewSlip;
+  savingSlip = true;
+  const saved = await writeLedger(latest => {
+    if (latest.history.some(row => row.id === snap.id || row.number === snap.number)) return false;
+    latest.history.unshift(snap);
+    return true;
+  });
+  savingSlip = false;
+  reservedDraft = null;
+  if (!saved) return;
+  activePreviewSlip = null;
 
   // Fresh draft
   const nextDate = todayStr();
@@ -1595,7 +1698,11 @@ function renderHistoryModal() {
     delBtn.textContent = t.delBtn;
     delBtn.onclick = async () => {
       if (!(await askConfirm(t.confirmDeleteHistory, { title: t.delBtn, cancelText: t.cancelBtn, okText: t.delBtn }))) return;
-      state.history = state.history.filter(x => x.id !== slip.id);
+      if (!await writeLedger(latest => {
+        if (!sameRecord(latest.history.find(x => x.id === slip.id), slip)) return false;
+        latest.history = latest.history.filter(x => x.id !== slip.id);
+        return true;
+      })) return;
       renderAll();
       renderHistoryModal();
     };
@@ -1628,7 +1735,8 @@ function exportBackup() {
 function importBackupFile(file) {
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = () => {
+  const previousHistory = state.history;
+  reader.onload = async () => {
     try {
       const parsed = JSON.parse(String(reader.result || ''));
       const data = parsed?.app === 'quick-quote' && parsed.data ? parsed.data : parsed;
@@ -1636,7 +1744,18 @@ function importBackupFile(file) {
           !Array.isArray(data.presets) || !Array.isArray(data.history)) {
         throw new Error('bad format');
       }
-      state = normalizeState(data);
+      const incoming = normalizeState(data);
+      if (!await writeLedger(latest => {
+        if (!sameRecord(latest.history, previousHistory)) return false;
+        for (const [key, value] of Object.entries(latest.seq)) {
+          incoming.seq[key] = Math.max(incoming.seq[key] || 0, value);
+        }
+        Object.assign(latest, incoming);
+        return true;
+      })) return;
+      state = incoming;
+      previousFields = structuredClone(localFields());
+      reservedDraft = null;
       refreshPresetOrder();
       renderAll();
       renderHistoryModal();
@@ -1797,8 +1916,17 @@ el('errorReloadBtn').onclick = reloadPage;
 el('errorResetBtn').onclick = async () => {
   const code = currentLangCode();
   const t = messages[code] || messages.en;
+  let original;
+  try { original = localStorage.getItem(stateStorageKey); } catch { return showToast(ui().historyUnavailable); }
   if (!(await askConfirm(t.resetConfirm, { title: t.resetApp, cancelText: ui().cancelBtn, okText: t.resetApp }))) return;
-  try { localStorage.removeItem(stateStorageKey); } catch {}
+  const reset = () => {
+    if (localStorage.getItem(stateStorageKey) !== original) return false;
+    localStorage.removeItem(stateStorageKey);
+    return true;
+  };
+  try {
+    if (!(navigator.locks ? await navigator.locks.request(stateStorageKey, reset) : reset())) return showToast(ui().historyConflict);
+  } catch { return showToast(ui().historyUnavailable); }
   try { localStorage.removeItem(langStorageKey); } catch {}
   reloadPage();
 };
@@ -1923,3 +2051,4 @@ document.addEventListener('keydown', e => {
 
 // Init
 translate();
+if (!navigator.locks) showToast(ui().singleTab);
